@@ -66,34 +66,20 @@ Markas berjalan di http://0.0.0.0:4790 (data: /home/sayuti/Documents/projects/we
   dari PC: http://127.0.0.1:4790  |  dari HP (Wi-Fi rumah): http://192.168.1.4:4790
 ```
 
-## Launcher desktop Ubuntu & install PWA
+## Install sebagai aplikasi (PWA Chrome)
 
-Ikon launcher **Markas** sudah terpasang:
+Tidak ada launcher `.desktop` kustom yang dipasang; ikon Desktop/dock dibuat sendiri lewat PWA:
 
-- Desktop: `~/Desktop/Markas.desktop` (sudah executable + `metadata::trusted=true`)
-- Menu aplikasi: `~/.local/share/applications/markas.desktop`
-- Ikon: `~/.local/share/icons/hicolor/512x512/apps/markas.png`
-- Script peluncur: `scripts/markas-launcher.sh` — memastikan `markas.service` hidup lalu membuka
-  Chrome dalam mode jendela aplikasi (`google-chrome --app=http://127.0.0.1:4790/ --class=Markas`).
-- Sumber .desktop ada di `launcher/markas.desktop`.
+1. Buka http://127.0.0.1:4790 di Chrome (harus `127.0.0.1` / `localhost`, bukan IP LAN).
+2. Klik ikon **Install** di address bar, atau menu ⋮ → *Cast, save and share* → *Install page as app…*
+   (label bisa beda tergantung versi Chrome).
+3. Chrome membuat launcher & ikon **Markas** sendiri di Desktop/dock/menu aplikasi.
 
-Klik dua kali ikon **Markas** di Desktop (kalau GNOME belum mengizinkan, klik kanan → *Allow
-Launching*), atau cari "Markas" di Activities. Untuk memasang ulang setelah pindah folder:
-
-```bash
-cd /home/sayuti/Documents/projects/web/markas
-cp launcher/markas.desktop ~/.local/share/applications/markas.desktop
-cp launcher/markas.desktop ~/Desktop/Markas.desktop
-chmod +x ~/Desktop/Markas.desktop
-cp static/icons/icon-512.png ~/.local/share/icons/hicolor/512x512/apps/markas.png
-update-desktop-database ~/.local/share/applications 2>/dev/null || true
-```
-
-**Install sebagai PWA (opsional, launcher otomatis dari Chrome):** buka http://127.0.0.1:4790 di
-Chrome → klik ikon *Install* di address bar (atau menu ⋮ → *Cast, save and share* → *Install page
-as app…*). Chrome membuat launcher sendiri dengan manifest `static/manifest.webmanifest` dan ikon
-`static/icons/` (192, 512, maskable 512, apple-touch 180). Install PWA hanya bisa dari
-`http://127.0.0.1:4790` / `localhost` (secure context), bukan dari IP LAN `192.168.1.4`.
+Pendukung PWA: `static/manifest.webmanifest` (nama, warna, `display: standalone`) + `static/icons/`
+(`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `icon-180.png`) + `<link rel="manifest">`
+di `static/index.html`; MIME `.webmanifest` dilayani `markas/server.py`. Untuk menghapus hasil
+install PWA: buka `chrome://apps` → hapus Markas, atau hapus entri `chrome-*-Default.desktop` milik
+Markas di `~/.local/share/applications/`.
 
 ## Data
 
@@ -158,7 +144,6 @@ markas/
 │   ├── icons/              # icon-180/192/512/maskable-512.png
 │   ├── fonts/              # Bricolage Grotesque + Fragment Mono (woff2, OFL)
 │   └── js/                 # app, api, render, dialogs, menu, toast, icons (ES modules)
-├── launcher/markas.desktop # sumber .desktop launcher Ubuntu (Desktop + menu aplikasi)
 ├── tests/                  # unittest (52 tes)
 ├── mockups/bento/          # mockup asal Bento + preview (referensi desain)
 ├── archive/ui-album-prangko/  # UI album prangko lama (index/css/js/screenshot)

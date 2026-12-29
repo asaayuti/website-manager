@@ -38,10 +38,10 @@
 - [x] Verifikasi browser 1440×900, 768×1024, 390×844; dialog/menu/confirm/empty/dead; LAN href; console bersih; detector 0; 52 tes OK
 - [x] Perbarui `DESIGN.md`, `README.md`, `AGENTS.md`, `PRODUCT.md`, screenshot `.impeccable/review/`, hapus salinan `static/mockups`
 
-## Task 8 — Ikon launcher desktop Ubuntu + PWA
+## Task 8 — PWA (launcher via Chrome)
 - [x] Ikon PNG `static/icons/` (180/192/512/maskable-512) + `static/manifest.webmanifest` + link di `index.html` + MIME `.webmanifest` di server
-- [x] `scripts/markas-launcher.sh` + `launcher/markas.desktop`; terpasang di `~/Desktop/Markas.desktop` (trusted) dan `~/.local/share/applications/markas.desktop`; ikon di hicolor
-- [x] Verifikasi: manifest & ikon HTTP 200, desktop-file-validate valid, 52 tes OK, service aktif; screenshot desktop asli belum diambil (butuh izin computer-use)
+- [x] Verifikasi: manifest & ikon HTTP 200, 52 tes OK, service aktif
+- [x] **Dihapus atas permintaan user:** launcher `.desktop` kustom (`~/Desktop/Markas.desktop`, `~/.local/share/applications/markas.desktop`, ikon hicolor, profil `~/.config/markas-chrome`, `launcher/`, `scripts/markas-launcher.sh`) — user install sendiri lewat PWA Chrome
 
 ## Task 9 — Kelompokkan situs Hidup & Mati
 - [x] `#groups` + `SITE_GROUPS`/`buildGroup` di `app.js`: kelompok Hidup → Mati → Tautan luar, judul + dot + jumlah; Mati kosong menampilkan catatan; tampilan utama selalu dua kelompok; filter/cari hanya kelompok berisi

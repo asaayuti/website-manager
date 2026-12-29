@@ -35,11 +35,10 @@ curl -s http://192.168.1.4:4790/api/state | python3 -m json.tool | head -20   # 
   API, berkas statis.
 - `server.py` — CLI; default `--host 0.0.0.0` (PC + Wi-Fi), `--host 127.0.0.1` untuk PC saja;
   print alamat PC + HP saat start.
-- `scripts/markas-launcher.sh` + `launcher/markas.desktop` — launcher Ubuntu (Desktop +
-  `~/.local/share/applications/markas.desktop`): start `markas.service` lalu buka Chrome
-  `--app=http://127.0.0.1:4790/ --class=Markas`. `static/manifest.webmanifest` + `static/icons/`
-  untuk install PWA dari Chrome (hanya via `127.0.0.1`/localhost). MIME `.webmanifest` ada di
-  `markas/server.py`.
+- `static/manifest.webmanifest` + `static/icons/` — PWA: user install sendiri lewat Chrome dari
+  `127.0.0.1`/localhost (`<link rel="manifest">` di `static/index.html`; MIME `.webmanifest` di
+  `markas/server.py`). Tidak ada launcher `.desktop` kustom yang di-install (sudah dihapus atas
+  permintaan user). `scripts/start-markas.sh` hanya menjalankan server.
 - `static/js/` — modul ES: `app.js` (state + render + event + jam; `SITE_GROUPS`/`buildGroup`
   mengelompokkan ubin ke `Hidup` → `Mati` → `Tautan luar` ke `#groups`), `render.js` (ubin bento +
   `effectiveUrl`), `dialogs.js`, `menu.js`, `api.js`, `toast.js`, `icons.js`.
