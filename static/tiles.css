@@ -1,0 +1,250 @@
+/* Markas — kisi bento & ubin situs: semua ubin seragam, chip warna, status, menu. */
+
+.bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: 150px;
+  grid-auto-flow: dense;
+  gap: 14px;
+}
+
+.t-hero { grid-column: span 8; grid-row: span 2; }
+.t-clock { grid-column: span 4; grid-row: span 1; }
+.t-actions { grid-column: span 4; grid-row: span 1; }
+/* Semua ubin situs + ubin tambah berukuran sama: 3 kolom x 1 baris. */
+.slot-site, .slot-new, .slot-add { grid-column: span 3; grid-row: span 1; min-width: 0; }
+
+/* Kelompok situs: Hidup / Mati / Tautan luar */
+.site-groups { margin-bottom: 4px; }
+.site-group + .site-group { margin-top: 4px; }
+.group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 2px 8px;
+}
+.group-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.group-dot.is-live { background: var(--live); box-shadow: 0 0 0 3px rgba(89, 214, 143, 0.14); }
+.group-dot.is-dead { background: var(--dead); box-shadow: 0 0 0 3px rgba(255, 138, 112, 0.15); }
+.group-dot.is-link { width: 6px; height: 6px; background: transparent; border: 1.5px solid var(--dim); box-shadow: none; }
+.group-title { font-size: 15px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.2; }
+.group-count {
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--dim);
+}
+.group-empty { margin: 0 2px 2px; font-size: 12.5px; color: var(--dim); }
+
+.slot { position: relative; min-width: 0; }
+.slot-site .tile, .slot-add .tile { width: 100%; height: 100%; }
+
+/* Palet chip (sama dengan palet Markas) */
+[data-color="mustard"] { --chip-bg: #E9B64A; --chip-ink: #1F1A0E; }
+[data-color="coral"] { --chip-bg: #F09072; --chip-ink: #24120D; }
+[data-color="sage"] { --chip-bg: #A8C6A1; --chip-ink: #122016; }
+[data-color="sky"] { --chip-bg: #93C9DB; --chip-ink: #0F2026; }
+[data-color="rose"] { --chip-bg: #EDAFBB; --chip-ink: #24141A; }
+[data-color="lilac"] { --chip-bg: #C4B2E2; --chip-ink: #1A1527; }
+[data-color="cream"] { --chip-bg: #F1E4C6; --chip-ink: #1B231F; }
+[data-color="indigo"] { --chip-bg: #2B457E; --chip-ink: #F6EFDD; }
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.status .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--live);
+  box-shadow: 0 0 0 3px rgba(89, 214, 143, 0.14);
+  flex: none;
+}
+.status.is-dead { color: var(--dead); }
+.status.is-dead .dot { background: var(--dead); box-shadow: 0 0 0 3px rgba(255, 138, 112, 0.15); }
+.status.is-link .dot { width: 6px; height: 6px; background: transparent; border: 1.5px solid currentColor; box-shadow: none; }
+
+.tile-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.chip {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--chip-bg, #F1E4C6);
+  color: var(--chip-ink, #1B231F);
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.chip-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.tile-name {
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tile-foot { display: flex; justify-content: flex-end; align-items: center; }
+
+.arrow {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+a.tile:hover, button.tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-2);
+  background: #171B20;
+}
+a.tile:active, button.tile:active { transform: translateY(0); }
+a.tile:hover .arrow {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  transform: translate(1px, -1px);
+}
+
+/* Tombol menu (⋯) di sudut kiri bawah ubin situs */
+.menu-trigger {
+  position: absolute;
+  left: 16px;
+  bottom: 17px;
+  z-index: 3;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.menu-trigger:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.menu-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Ubin tambah (ukuran sama dengan ubin situs) */
+.t-add {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.18);
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+.t-add:hover { border-color: rgba(255, 107, 61, 0.7); background: rgba(255, 107, 61, 0.05); }
+
+.add-ring {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-2);
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+.t-add:hover .add-ring { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+.add-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.add-text strong { font-size: 15px; font-weight: 650; }
+.add-text span { font-size: 12px; color: var(--dim); }
+
+/* Keadaan kosong */
+.t-empty {
+  margin-top: 18px;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+}
+.empty-title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.empty-text { color: var(--muted); font-size: 13.5px; }
+.t-empty .btn { margin-top: 4px; }
+
+/* Status mati */
+.tile.is-dead { background: #0F1215; border-color: rgba(255, 255, 255, 0.06); }
+.tile.is-dead .chip { filter: grayscale(0.9); opacity: 0.4; }
+.tile.is-dead .tile-name { color: var(--muted); }
+.tile.is-dead .tile-kind { color: var(--dim); }
+.tile.is-dead .arrow { color: var(--dim); border-color: var(--line); }
+a.tile.is-dead:hover, button.tile.is-dead:hover {
+  transform: none;
+  background: #101317;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+a.tile.is-dead:hover .arrow { background: transparent; border-color: var(--line); color: var(--dim); transform: none; }
+
+/* Transisi hidup -> mati: satu gerakan halus pada ubin yang baru dicap mati */
+.tile.just-died { animation: tile-die 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes tile-die {
+  0% { transform: scale(1.012); }
+  100% { transform: none; }
+}
+
+/* Responsif kisi */
+@media (max-width: 1180px) {
+  .bento { grid-auto-rows: 144px; gap: 12px; }
+}
+
+@media (max-width: 960px) {
+  .bento { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 138px; }
+  .t-hero { grid-column: span 6; grid-row: span 2; }
+  .t-clock, .t-actions { grid-column: span 3; grid-row: span 1; }
+  .slot-site, .slot-new, .slot-add { grid-column: span 3; grid-row: span 1; }
+}
+
+@media (max-width: 620px) {
+  .bento { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; gap: 10px; }
+  .t-hero, .t-clock, .t-actions, .slot-site, .slot-new, .slot-add {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+  }
+  .slot-site .tile, .slot-add .tile { min-height: 132px; padding: 16px; border-radius: 18px; }
+  .group-head { margin: 14px 2px 8px; }
+  .t-empty { margin-top: 14px; padding: 20px; border-radius: 18px; }
+  .menu-trigger { left: 14px; bottom: 15px; }
+  .tile-name { font-size: 18px; }
+}

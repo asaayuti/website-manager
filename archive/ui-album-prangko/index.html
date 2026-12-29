@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Markas — Album situs pribadi</title>
+  <meta name="description" content="Album situs pribadi: semua website lokal dan manual dalam satu halaman, satu klik untuk membuka.">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/fragment-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/stamps.css">
+  <script type="module" src="/static/js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#daftar-situs">Langsung ke daftar situs</a>
+
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <path id="pm-arc" d="M 22 60 A 34 34 0 1 1 90 60"></path>
+    </defs>
+  </svg>
+
+  <div class="page">
+    <header class="masthead">
+      <div class="brand">
+        <span class="brand-stamp perf" aria-hidden="true">
+          <span class="brand-plate">M</span>
+        </span>
+        <div class="brand-text">
+          <h1 class="wordmark">Markas</h1>
+          <p class="tagline">Satu prangko untuk tiap situs milikmu.</p>
+        </div>
+      </div>
+      <div class="masthead-meta">
+        <p class="today" id="today"></p>
+        <p class="summary" id="summary" aria-live="polite">Memuat katalog…</p>
+      </div>
+    </header>
+
+    <section class="toolbar" aria-label="Pencarian dan aksi">
+      <div class="search">
+        <span class="search-icon" id="search-icon" aria-hidden="true"></span>
+        <label class="sr-only" for="search">Cari situs</label>
+        <input id="search" type="search" placeholder="Cari situs atau port…" autocomplete="off" spellcheck="false">
+        <kbd aria-hidden="true">/</kbd>
+      </div>
+
+      <div class="filters" role="group" aria-label="Saring daftar situs">
+        <button type="button" class="filter" data-filter="all" aria-pressed="true">Semua <span class="count" data-count="all">0</span></button>
+        <button type="button" class="filter" data-filter="local" aria-pressed="false">Lokal <span class="count" data-count="local">0</span></button>
+        <button type="button" class="filter" data-filter="manual" aria-pressed="false">Manual <span class="count" data-count="manual">0</span></button>
+        <button type="button" class="filter" data-filter="dead" aria-pressed="false">Mati <span class="count" data-count="dead">0</span></button>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-quiet" id="rescan">
+          <span class="btn-icon" id="rescan-icon" aria-hidden="true"></span>
+          <span id="rescan-label">Pindai ulang</span>
+        </button>
+        <button type="button" class="btn btn-signal" id="add-site">
+          <span class="btn-icon" id="add-icon" aria-hidden="true"></span>
+          Tambah situs
+        </button>
+      </div>
+    </section>
+
+    <main id="daftar-situs" tabindex="-1">
+      <ul class="stamp-grid" id="grid" aria-label="Daftar situs"></ul>
+      <div class="state-panel" id="empty" hidden>
+        <h2 class="state-title" id="empty-title">Belum ada situs di sini</h2>
+        <p class="state-text" id="empty-text"></p>
+        <button type="button" class="btn btn-quiet" id="empty-action" hidden></button>
+      </div>
+    </main>
+
+    <footer class="colophon">
+      <p>Hanya di jaringan rumah · <span id="scan-note">belum dipindai</span></p>
+      <button type="button" class="linklike" id="open-hidden">
+        Situs tersembunyi <span class="count" id="hidden-count">0</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Dialog tambah / sunting situs -->
+  <dialog class="sheet" id="site-dialog" aria-labelledby="site-dialog-title">
+    <form class="sheet-card" id="site-form" novalidate>
+      <header class="sheet-head">
+        <h2 id="site-dialog-title">Tambah situs</h2>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Tutup dialog"></button>
+      </header>
+
+      <div class="field">
+        <label for="site-name">Nama</label>
+        <input id="site-name" name="name" maxlength="60" autocomplete="off" placeholder="Misalnya: Jurnal">
+      </div>
+
+      <div class="field">
+        <label for="site-url">Alamat situs</label>
+        <input id="site-url" name="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:5000">
+        <p class="field-help">Boleh tanpa http:// — akan dilengkapi otomatis.</p>
+      </div>
+
+      <fieldset class="field">
+        <legend>Warna prangko</legend>
+        <div class="swatches" id="swatches"></div>
+      </fieldset>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="site-monogram">Huruf ikon <span class="optional">(opsional)</span></label>
+          <input id="site-monogram" name="monogram" maxlength="2" autocomplete="off" placeholder="Otomatis" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="site-icon">URL ikon <span class="optional">(opsional)</span></label>
+          <input id="site-icon" name="iconUrl" inputmode="url" autocomplete="off" placeholder="https://…/ikon.png" spellcheck="false">
+        </div>
+      </div>
+
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-paper-quiet" data-close-dialog>Batal</button>
+        <button type="submit" class="btn btn-ink" id="site-submit">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialog situs tersembunyi -->
+  <dialog class="sheet" id="hidden-dialog" aria-labelledby="hidden-dialog-title">
+    <div class="sheet-card">
+      <header class="sheet-head">
+        <h2 id="hidden-dialog-title">Situs tersembunyi</h2>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Tutup dialog"></button>
+      </header>
+      <p class="sheet-lead">Situs hasil deteksi yang kamu sembunyikan dari album. Tampilkan lagi kapan saja.</p>
+      <ul class="hidden-list" id="hidden-list"></ul>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-paper-quiet" data-close-dialog>Tutup</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Dialog konfirmasi hapus -->
+  <dialog class="sheet sheet-small" id="confirm-dialog" aria-labelledby="confirm-title">
+    <div class="sheet-card">
+      <h2 id="confirm-title">Hapus situs?</h2>
+      <p class="sheet-lead" id="confirm-text"></p>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-paper-quiet" data-close-dialog>Batal</button>
+        <button type="button" class="btn btn-danger" id="confirm-delete">Hapus</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Menu aksi prangko -->
+  <div class="menu" id="menu" role="menu" aria-label="Aksi situs" hidden></div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

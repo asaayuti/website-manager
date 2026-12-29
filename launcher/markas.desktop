@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Markas
+Comment=Album situs pribadi — peluncur situs lokal
+Exec=/home/sayuti/Documents/projects/web/markas/scripts/markas-launcher.sh
+Icon=/home/sayuti/.local/share/icons/hicolor/512x512/apps/markas.png
+Terminal=false
+Categories=Network;
+StartupNotify=true
+StartupWMClass=Markas
