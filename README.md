@@ -8,8 +8,7 @@ bisa menambah situs manual, menyunting, menyembunyikan, atau menghapusnya.
 **Buka di PC:** <http://127.0.0.1:4790>
 **Buka di HP (Wi-Fi rumah):** <http://192.168.1.4:4790> — kalau IP LAN PC berubah, cek `ip -4 -o addr show scope global`.
 
-Desain **Bento Grid** (dari mockup `mockups/bento/`) sudah diterapkan sebagai UI utama. Desain
-album prangko lama diarsipkan di `archive/ui-album-prangko/`.
+Desain **Bento Grid** (dari mockup `mockups/bento/`) adalah UI utama.
 
 ## Fitur
 
@@ -180,9 +179,8 @@ website_manager/
 │   ├── icons/              # icon-180/192/512/maskable-512.png
 │   ├── fonts/              # Bricolage Grotesque + Fragment Mono (woff2, OFL)
 │   └── js/                 # app, api, render, dialogs, menu, toast, icons (ES modules)
-├── tests/                  # unittest (64 tes)
+├── tests/                  # unittest (71 tes)
 ├── mockups/bento/          # mockup asal Bento + preview (referensi desain)
-├── archive/ui-album-prangko/  # UI album prangko lama (index/css/js/screenshot)
 ├── references/             # 3 gambar referensi desain
 ├── scripts/start-website-manager.sh
 ├── systemd/website-manager.service

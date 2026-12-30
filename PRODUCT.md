@@ -37,7 +37,7 @@ Bukan sekadar daftar bookmark: situs lokal ditemukan otomatis dari port + servic
 - Status hidup/mati tiap situs, pencarian cepat, pindai ulang.
 - Hanya jaringan rumah (Wi-Fi/LAN): Website Manager bind `0.0.0.0:4790`, tanpa PIN/login (pilihan user), tanpa data keluar mesin; `--host 127.0.0.1` tersedia untuk mode PC saja.
 - Tautan ubin menyesuaikan asal halaman: dari PC memakai loopback (`url`), dari HP memakai `lanUrl` (IP LAN + jembatan TCP untuk situs loopback-only).
-- Desain UI aktif: Bento Grid gelap dengan semua ubin situs + Tambah situs berukuran sama (diterapkan dari `mockups/bento/`; UI album prangko lama diarsipkan).
+- Desain UI aktif: Bento Grid gelap dengan semua ubin situs + Tambah situs berukuran sama (diterapkan dari `mockups/bento/`).
 - Validasi Host/Origin hanya mengizinkan loopback + alamat IP milik mesin ini dan port server.
 - Tidak ada fitur chat (dikonfirmasi user: murni dashboard launcher).
 

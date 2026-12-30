@@ -31,7 +31,7 @@
 - [x] Preview di `mockups/bento/previews/` + `mockups/bento/README.md`; UI lama di `/` tidak diubah
 
 ## Task 7 — Terapkan desain Bento ke aplikasi asli
-- [x] Arsipkan UI album prangko lama ke `archive/ui-album-prangko/` (index, css, js, favicon, DESIGN.md, screenshot)
+- [x] Arsip UI album prangko lama sudah dihapus
 - [x] Tulis ulang `static/index.html`, `static/app.css`, `static/tiles.css`, `static/js/app.js`, `static/js/render.js`, favicon
 - [x] Semua ubin situs + Tambah situs seragam (310×150 desktop, 350×138 tablet, 362×132/133 HP); hero+filter, jam live, aksi cepat, kolofon
 - [x] Fitur tetap: deteksi otomatis, status hidup/mati + toast, cari `/`, filter Semua/Lokal/Manual/Mati, empty state, tambah/sunting/hapus manual, sembunyikan/tampilkan otomatis, salin alamat (timeout fallback), pindai ulang, LAN `lanUrl`

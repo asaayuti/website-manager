@@ -1,8 +1,7 @@
 # DESIGN.md — Website Manager (Bento)
 
 Sistem visual yang dipakai di `static/app.css` dan `static/tiles.css`. Arah: **Bento Grid gelap**
-pada mode **Operate**. Desain album prangko v1 sudah diganti dan diarsipkan di
-`archive/ui-album-prangko/` (termasuk `DESIGN.md` lama dan screenshot-nya).
+pada mode **Operate**.
 
 ## Prinsip
 
@@ -147,5 +146,4 @@ tersembunyi); "Jurnal Lama" adalah entri manual sementara untuk menguji keadaan 
 
 ## Riwayat desain
 
-- **v2 (aktif):** Bento Grid — diterapkan dari mockup `mockups/bento/` (revisi ubin seragam).
-- **v1 (arsip):** Album Prangko — `archive/ui-album-prangko/` (`DESIGN.md`, CSS, JS, screenshot).
+- **Aktif:** Bento Grid — diterapkan dari mockup `mockups/bento/` (revisi ubin seragam).

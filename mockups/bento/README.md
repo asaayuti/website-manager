@@ -1,8 +1,7 @@
-# Mockup Bento — Markas
+# Mockup Bento — Website Manager
 
-Mockup arah **Bento Grid** (referensi no. 3) untuk redesign Markas. **Sudah diterapkan ke UI
-utama** di `static/` (http://127.0.0.1:4790); folder ini jadi arsip desain + preview. UI album
-prangko lama ada di `archive/ui-album-prangko/`.
+Mockup arah **Bento Grid** (referensi no. 3) untuk redesign Website Manager. **Sudah diterapkan ke UI
+utama** di `static/` (http://127.0.0.1:4790); folder ini jadi arsip desain + preview.
 
 **Revisi:** semua ubin situs + ubin Tambah situs sekarang **berukuran sama** (3 kolom × 1 baris
 di desktop = ±310×150, seperti kotak Clip Studio). Tidak ada lagi ubin sorotan biru ProyekKu

@@ -7,7 +7,7 @@ rumah), systemd user service `website-manager.service`.
 
 ```bash
 cd /home/sayuti/Documents/projects/web/website-manager
-python3 -m unittest discover -s tests          # 64 tes, harus OK
+python3 -m unittest discover -s tests          # 71 tes, harus OK
 systemctl --user restart website-manager.service        # terapkan perubahan backend
 journalctl --user -u website-manager.service -n 50 --no-pager
 curl -s http://127.0.0.1:4790/api/state | python3 -m json.tool | head -40
@@ -50,8 +50,7 @@ curl -s http://192.168.1.4:4790/api/state | python3 -m json.tool | head -20   # 
   `effectiveUrl` + chip ikon `iconUrl || faviconUrl` dengan fallback monogram), `dialogs.js`,
   `menu.js`, `api.js`, `toast.js`, `icons.js`.
 - `static/app.css` + `static/tiles.css` — token, header, kisi bento, ubin seragam, kelompok
-  status (`.site-group`, `.group-head`); lihat `DESIGN.md`. Mockup asal di `mockups/bento/`;
-  UI album prangko lama di `archive/ui-album-prangko/`.
+  status (`.site-group`, `.group-head`); lihat `DESIGN.md`. Mockup asal di `mockups/bento/`.
 
 ## Konvensi
 

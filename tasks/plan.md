@@ -1,7 +1,7 @@
 # Rencana — Website Manager (launcher situs pribadi)
 
 > Revisi: desain album prangko sudah diganti **Bento Grid** dan diterapkan ke UI utama
-> (lihat `tasks/todo.md` Task 7 dan `DESIGN.md`); UI lama diarsipkan di `archive/ui-album-prangko/`.
+> (lihat `tasks/todo.md` Task 7 dan `DESIGN.md`); arsip UI lama sudah dihapus.
 
 ## Tujuan
 Website launcher lokal di `http://127.0.0.1:4790`: kisi ikon situs yang dimiliki, klik → situs terbuka. Deteksi otomatis service lokal + entri manual. Lokal only, tanpa login, tanpa chat.
