@@ -275,6 +275,10 @@ def _detect_port(
         hint = ""
 
     sid = f"auto-{port}"
+    icon_candidates: list[str] = list(result.icon_urls)
+    fallback_icon = build_url(used_host, port, "http", "/favicon.ico")
+    if fallback_icon not in icon_candidates:
+        icon_candidates.append(fallback_icon)
     return {
         "id": sid,
         "source": "auto",
@@ -287,6 +291,7 @@ def _detect_port(
         "service": unit,
         "hint": hint,
         "bind_scope": bind_scope,
+        "iconCandidates": icon_candidates,
     }
 
 

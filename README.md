@@ -17,12 +17,15 @@ album prangko lama diarsipkan di `archive/ui-album-prangko/`.
   filter), jam, dan aksi cepat; di bawahnya ubin situs dikelompokkan otomatis menjadi **Hidup**
   lalu **Mati** (plus **Tautan luar** bila ada), masing-masing dengan judul + jumlah. Semua ubin
   situs + ubin **Tambah situs** berukuran sama (3 kolom × 1 baris di desktop). Tiap ubin punya
-  chip monogram/ikon berwarna, jenis + port, nama, status, panah buka, dan tombol menu `⋯`.
-  Saat mencari/menyaring, hanya kelompok yang punya hasil yang ditampilkan.
+  chip ikon situs asli (favicon diambil otomatis, fallback monogram berwarna), jenis + port, nama,
+  status, panah buka, dan tombol menu `⋯`. Saat mencari/menyaring, hanya kelompok yang punya
+  hasil yang ditampilkan.
 - **Deteksi otomatis lokal** — memindai socket TCP yang listen (`/proc/net/tcp` + `tcp6`),
   memetakan PID → unit systemd user → deskripsi service, lalu mem-probe HTTP dan mengambil
   `<title>` halaman sebagai nama. Hanya halaman HTML berjudul yang masuk; port infrastruktur
-  (DNS, adb, Syncthing, cloudflared, opencode-cli, dll.) diabaikan.
+  (DNS, adb, Syncthing, cloudflared, opencode-cli, dll.) diabaikan. Favicon dicari dari
+  `<link rel="icon">`/apple-touch-icon lalu fallback `/favicon.ico`, diunduh **hanya dari host
+  lokal**, divalidasi, dan di-cache di `data/icons/` (disajikan lewat `/api/icon/<id>`).
 - **Entri manual** — tambah situs lewat tombol **Tambah situs** atau ubin tambah di ujung kisi.
   Isi nama, alamat (boleh tanpa `http://`), warna chip, monogram 1–2 huruf, dan URL ikon opsional.
   Situs manual dengan port lokal yang sama menggantikan entri hasil deteksi.
@@ -38,6 +41,10 @@ album prangko lama diarsipkan di `archive/ui-album-prangko/`.
   (ProyekKu :3001, AGY Quota Monitor :8781, Token Harbor :8788, entri manual loopback)
   dijembatani TCP oleh Markas di IP LAN dengan port yang sama (`markas/bridge.py`). Dari PC
   (`127.0.0.1`) tautan tetap memakai alamat loopback.
+- **Tailscale Serve & Cloudflare Tunnel** — rute yang mengarah ke service lokal dideteksi
+  otomatis (`tailscale serve status --json`, config cloudflared), ditandai di ubin, dan bisa
+  dibuka/disalin lewat menu `⋯`. Saat Markas dibuka via tailnet/host publik, tautan ubin otomatis
+  memakai alamat remote yang cocok.
 - **Lokal & Wi-Fi rumah** — tanpa login/PIN, tanpa dependensi di luar Python 3 stdlib.
 
 ## Menjalankan
@@ -89,7 +96,8 @@ Semua data runtime ada di `data/` (diabaikan Git):
 |---|---|
 | `data/sites.json` | Entri manual (nama, URL, warna, monogram, iconUrl). |
 | `data/prefs.json` | Daftar id entri otomatis yang disembunyikan. |
-| `data/detected.json` | Cache hasil deteksi terakhir (nama, URL, status, waktu cek). |
+| `data/detected.json` | Cache hasil deteksi terakhir (nama, URL, kandidat ikon, status, waktu cek). |
+| `data/icons/` | Cache favicon situs (`<id>.<ext>` + `index.json`); dibuat ulang saat scan berikutnya. |
 
 Menghapus `data/` mengembalikan Markas ke keadaan awal; pemindaian berikutnya mengisi ulang
 entri otomatis.
@@ -103,8 +111,9 @@ dipakai saat halaman dibuka dari HP; `lanIp` berisi IP LAN utama mesin.
 
 | Method | Path | Fungsi |
 |---|---|---|
-| GET | `/api/state` | State lengkap: `sites`, `hidden`, `stats`, `lastScan`. |
+| GET | `/api/state` | State lengkap: `sites`, `hidden`, `stats`, `lastScan` (tiap situs punya `iconUrl` manual + `faviconUrl` hasil deteksi). |
 | GET | `/api/health` | `{"ok": true}`. |
+| GET | `/api/icon/<id>` | Favicon ter-cache untuk situs (`image/*`), 404 bila tidak ada. |
 | POST | `/api/refresh` | Pindai sekarang, kembalikan state baru. |
 | POST | `/api/sites` | Tambah situs manual (`name`, `url`, `color?`, `monogram?`, `iconUrl?`). |
 | PUT | `/api/sites/<id>` | Sunting sebagian field situs manual. |
@@ -127,10 +136,12 @@ curl -s -X POST http://127.0.0.1:4790/api/sites \
 markas/
 ├── server.py               # entrypoint CLI (default --host 0.0.0.0)
 ├── markas/
-│   ├── detector.py         # /proc sockets → PID → systemd → probe HTTP + bind_scope
-│   ├── probe.py            # probe HTTP, ekstrak <title>, validasi URL, cek lokal
+│   ├── detector.py         # /proc sockets → PID → systemd → probe HTTP + bind_scope + kandidat ikon
+│   ├── probe.py            # probe HTTP, ekstrak <title> & <link rel="icon">, validasi URL, cek lokal
+│   ├── icons.py            # unduh/validasi favicon lokal + cache data/icons/
 │   ├── naming.py           # pembersih nama, monogram, palet tinta
 │   ├── netinfo.py          # IP LAN utama + daftar IP milik mesin
+│   ├── routes.py           # rute Tailscale Serve + Cloudflare Tunnel per port lokal
 │   ├── bridge.py           # jembatan TCP LAN-IP:port → 127.0.0.1:port
 │   ├── store.py            # sites/prefs/detected JSON + validasi + build_state (+lanUrl)
 │   ├── hub.py              # loop pindai berkala, status manual, jembatan, state publik
@@ -144,7 +155,7 @@ markas/
 │   ├── icons/              # icon-180/192/512/maskable-512.png
 │   ├── fonts/              # Bricolage Grotesque + Fragment Mono (woff2, OFL)
 │   └── js/                 # app, api, render, dialogs, menu, toast, icons (ES modules)
-├── tests/                  # unittest (52 tes)
+├── tests/                  # unittest (64 tes)
 ├── mockups/bento/          # mockup asal Bento + preview (referensi desain)
 ├── archive/ui-album-prangko/  # UI album prangko lama (index/css/js/screenshot)
 ├── references/             # 3 gambar referensi desain
@@ -162,9 +173,11 @@ python3 -m unittest discover -s tests
 ```
 
 Mencakup parser socket, pemilihan host probe, `classify_bind`, pembersih nama, kontras palet,
-probe HTTP (redirect/401/JSON/error), validasi + persistensi store, penggabungan state + `lanUrl`,
-API (termasuk penolakan Host/Origin asing, penerimaan Host IP LAN, path traversal), jembatan TCP
-nyata (HTTP lewat bridge), dan deteksi IP LAN dari output `ip`.
+probe HTTP (redirect/401/JSON/error) + ekstraksi link ikon, unduh/validasi/cache favicon
+(termasuk penolakan HTML, SVG ber-script, URL internet, dan retry TTL), validasi + persistensi
+store, penggabungan state + `lanUrl` + `faviconUrl`, API (termasuk rute `/api/icon/<id>`,
+penolakan Host/Origin asing, penerimaan Host IP LAN, path traversal), jembatan TCP nyata
+(HTTP lewat bridge), dan deteksi IP LAN dari output `ip`.
 
 ## Keamanan
 
@@ -179,5 +192,7 @@ nyata (HTTP lewat bridge), dan deteksi IP LAN dari output `ip`.
 - CSP ketat (`default-src 'self'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
   `Referrer-Policy: no-referrer`; berkas statis dilayani hanya dari `static/`.
 - URL manual hanya `http`/`https`; tidak ada kredensial di URL.
+- Favicon hanya diunduh dari host lokal/data URI (bukan internet), maksimal 512 KB, divalidasi
+  sebagai gambar; SVG ber-script ditolak dan respons ikon memakai CSP `default-src 'none'`.
 - Tidak ada data yang dikirim keluar mesin, kecuali browser memuat URL ikon eksternal bila
   kamu sendiri yang mengisinya.

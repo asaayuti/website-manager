@@ -1,5 +1,5 @@
 import { icon } from './icons.js';
-import { effectiveUrl } from './render.js';
+import { effectiveUrl, routeLabel } from './render.js';
 import { showToast } from './toast.js';
 
 let menuEl = null;
@@ -62,8 +62,25 @@ export function openMenu(trigger, site, callbacks) {
       run: () => window.open(targetUrl, '_blank', 'noopener'),
     },
     { label: 'Salin alamat', icon: 'copy', run: () => copyAddress(targetUrl) },
-    { separator: true },
   ];
+  const remoteRoutes = (Array.isArray(site.remoteUrls) ? site.remoteUrls : []).filter(
+    (route) => route.url && routeLabel(route.provider),
+  );
+  if (remoteRoutes.length) items.push({ separator: true });
+  for (const route of remoteRoutes) {
+    const label = routeLabel(route.provider);
+    items.push({
+      label: `Buka lewat ${label}`,
+      icon: 'external',
+      run: () => window.open(route.url, '_blank', 'noopener'),
+    });
+    items.push({
+      label: `Salin alamat ${label}`,
+      icon: 'copy',
+      run: () => copyAddress(route.url),
+    });
+  }
+  items.push({ separator: true });
   if (site.source === 'manual') {
     items.push({ label: 'Sunting', icon: 'edit', run: () => callbacks.onEdit?.(site) });
     items.push({ label: 'Hapus', icon: 'trash', danger: true, run: () => callbacks.onDelete?.(site) });

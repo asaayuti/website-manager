@@ -217,6 +217,24 @@ class BuildStateTests(unittest.TestCase):
         self.assertEqual(state["sites"][0]["lanUrl"], "http://127.0.0.1:5000")
         self.assertIsNone(state["lanIp"])
 
+    def test_remote_urls_by_port(self):
+        manual = [{"id": "m-1", "name": "Lokal", "url": "http://127.0.0.1:5000"}]
+        detected = [_auto(3200, "Clip Studio", bind_scope="loopback")]
+        remote_routes = {
+            3200: [{"provider": "tailscale", "url": "https://pc.ts.net"}],
+            5000: [{"provider": "cloudflare", "url": "https://app.example.com"}],
+        }
+        state = build_state(manual, detected, [], {}, remote_routes=remote_routes)
+        by_id = {site["id"]: site for site in state["sites"]}
+        self.assertEqual(
+            by_id["auto-3200"]["remoteUrls"],
+            [{"provider": "tailscale", "url": "https://pc.ts.net"}],
+        )
+        self.assertEqual(
+            by_id["m-1"]["remoteUrls"],
+            [{"provider": "cloudflare", "url": "https://app.example.com"}],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

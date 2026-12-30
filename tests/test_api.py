@@ -7,8 +7,11 @@ import unittest
 from unittest import mock
 
 from markas.hub import Hub
+from markas.icons import IconData
 from markas.server import create_server
 from markas.store import Store
+
+PNG_BYTES = b"\x89PNG\r\n\x1a\n" + b"\x00" * 16
 
 AUTO = [
     {
@@ -76,6 +79,14 @@ class ApiTests(unittest.TestCase):
         def check_fn(url):
             return ":9998" not in url
 
+        self.favicon_calls = []
+
+        def fake_fetch(url):
+            self.favicon_calls.append(url)
+            if ":3001" in url:
+                return IconData("image/png", "png", PNG_BYTES)
+            return None
+
         self.store = Store(data_dir)
         self.data_dir = data_dir
         self.bridges = _NullBridges()
@@ -86,6 +97,8 @@ class ApiTests(unittest.TestCase):
             local_check=lambda url: "127.0.0.1" in url or "localhost" in url,
             bridges=self.bridges,
             lan_ip_fn=lambda: "192.168.1.4",
+            favicon_fetch=fake_fetch,
+            routes_fn=lambda: [],
         )
         self.hub.refresh()
         self.server = create_server("127.0.0.1", 0, self.hub, static_dir)
@@ -126,6 +139,107 @@ class ApiTests(unittest.TestCase):
         self.assertIn("generatedAt", state)
         status, health = self.json_request("GET", "/api/health")
         self.assertEqual((status, health), (200, {"ok": True}))
+
+    def test_state_includes_remote_routes(self):
+        from markas.routes import RemoteRoute
+
+        self.hub.routes_fn = lambda: [
+            RemoteRoute("tailscale", "https://pc.ts.net", 3001),
+            RemoteRoute("cloudflare", "https://app.example.com", 3001),
+        ]
+        self.hub.refresh()
+        status, state = self.json_request("GET", "/api/state")
+        self.assertEqual(status, 200)
+        by_id = {s["id"]: s for s in state["sites"]}
+        self.assertEqual(
+            by_id["auto-3001"]["remoteUrls"],
+            [
+                {"provider": "tailscale", "url": "https://pc.ts.net"},
+                {"provider": "cloudflare", "url": "https://app.example.com"},
+            ],
+        )
+        self.assertEqual(by_id["auto-8781"]["remoteUrls"], [])
+
+    def test_favicon_state_and_route(self):
+        status, state = self.json_request("GET", "/api/state")
+        self.assertEqual(status, 200)
+        by_id = {s["id"]: s for s in state["sites"]}
+        self.assertIsNone(by_id["auto-3001"]["iconUrl"])
+        favicon_url = by_id["auto-3001"]["faviconUrl"]
+        self.assertRegex(favicon_url, r"^/api/icon/auto-3001\?v=[0-9a-f]{12}$")
+        self.assertIsNone(by_id["auto-8781"]["faviconUrl"])
+        self.assertCountEqual(
+            self.favicon_calls,
+            [
+                "http://127.0.0.1:3001/favicon.ico",
+                "http://127.0.0.1:8781/favicon.ico",
+            ],
+        )
+
+        status, raw = self.request("GET", favicon_url)
+        self.assertEqual(status, 200)
+        self.assertEqual(raw, PNG_BYTES)
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        conn.request("GET", favicon_url)
+        response = conn.getresponse()
+        response.read()
+        self.assertEqual(response.getheader("Content-Type"), "image/png")
+        self.assertEqual(response.getheader("X-Content-Type-Options"), "nosniff")
+        self.assertIn(
+            "default-src 'none'", response.getheader("Content-Security-Policy")
+        )
+        conn.close()
+
+        for path in (
+            "/api/icon/auto-8781",
+            "/api/icon/tidak-ada",
+            "/api/icon/..%2Fprefs.json",
+            "/api/icon/auto-3001/extra",
+        ):
+            status, payload = self.json_request("GET", path)
+            self.assertEqual(status, 404, path)
+            self.assertIn("error", payload)
+        status, _ = self.json_request(
+            "GET", favicon_url, headers={"Host": "evil.example"}
+        )
+        self.assertEqual(status, 403)
+
+        # HEAD tidak mengirim body.
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        conn.request("HEAD", favicon_url)
+        response = conn.getresponse()
+        self.assertEqual(response.status, 200)
+        self.assertEqual(response.read(), b"")
+        conn.close()
+
+    def test_manual_local_favicon_and_explicit_icon_override(self):
+        status, state = self.json_request(
+            "POST",
+            "/api/sites",
+            {"name": "Lokal Ikon", "url": "http://127.0.0.1:3001"},
+        )
+        self.assertEqual(status, 201)
+        site = next(s for s in state["sites"] if s["name"] == "Lokal Ikon")
+        self.assertIsNone(site["iconUrl"])
+        self.assertRegex(site["faviconUrl"], r"^/api/icon/m-[0-9a-f]+\?v=[0-9a-f]{12}$")
+        status, raw = self.request("GET", site["faviconUrl"])
+        self.assertEqual((status, raw), (200, PNG_BYTES))
+
+        before = len(self.favicon_calls)
+        status, state = self.json_request(
+            "POST",
+            "/api/sites",
+            {
+                "name": "Ikon Manual",
+                "url": "http://127.0.0.1:8781",
+                "iconUrl": "https://contoh.id/logo.png",
+            },
+        )
+        self.assertEqual(status, 201)
+        manual = next(s for s in state["sites"] if s["name"] == "Ikon Manual")
+        self.assertEqual(manual["iconUrl"], "https://contoh.id/logo.png")
+        self.assertIsNone(manual["faviconUrl"])
+        self.assertEqual(len(self.favicon_calls), before)
 
     def test_static_files_and_traversal(self):
         status, raw = self.request("GET", "/")

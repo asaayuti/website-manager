@@ -48,3 +48,11 @@
 - [x] `static/index.html` (bento-head dipisah dari #groups), `static/tiles.css` (group-head/dot/title/count/empty), ubin tetap seragam 310×150 / 350×138 / 362×133
 - [x] Verifikasi: default Hidup:5 + Mati:7 (data asli), cari/filter, empty state, hide/restore Nocturne, tambah/hapus manual masuk kelompok Mati, desktop/tablet/HP tanpa overflow, console bersih, detect 0, 52 tes OK
 - [x] Bukti before/after: `/home/sayuti/Pictures/browse-screenshot/2026-12-29-markas-grup-hidup-mati-sebelum-sesudah.png`; docs & review screenshot diperbarui
+
+## Task 10 — Ikon ubin pakai favicon asli website
+- [x] `markas/probe.py`: `extract_icon_urls` (`rel=icon`, apple-touch-icon, `data:image`), `ProbeResult.icon_urls`; `markas/detector.py`: `iconCandidates` (link + fallback `/favicon.ico`)
+- [x] `markas/icons.py`: `fetch_icon` (hanya host lokal + `data:image`, magic bytes, ≤512 KB, tolak HTML/script SVG) + `FaviconStore` (cache `data/icons/`, TTL gagal 5 menit); `GET /api/icon/<id>` CSP ketat
+- [x] `markas/hub.py`: ambil favicon situs hidup auto + manual lokal, isi `faviconUrl` di state; entri manual `iconUrl` tetap menang
+- [x] `static/js/render.js` + `static/tiles.css`: chip favicon (latar gelap netral, contain+padding) dengan fallback monogram saat gagal; `gridSignature` ikut `faviconUrl`
+- [x] Tes: 64 OK (favicon fetch/data URI/cache/route/fallback); service restart; 5 situs dapat favicon (Clip Studio, Kopi Senja, Meja Cockpit, OpenCode Desktop, ProyekKu), AGY fallback monogram; desktop/HP/LAN console 0, tanpa overflow, ukuran ubin tetap 310×150 / 362×133
+- [x] Bukti before/after: `/home/sayuti/Pictures/browse-screenshot/2026-12-29-markas-favicon-ubin-sebelum-sesudah.png`; docs diperbarui

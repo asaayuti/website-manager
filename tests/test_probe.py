@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from markas.probe import (
     check_url,
+    extract_icon_urls,
     extract_title,
     is_local_hostname,
     is_local_url,
@@ -30,6 +31,12 @@ class _Pages(BaseHTTPRequestHandler):
             "/auth": (401, "text/html; charset=utf-8", "<title>Masuk Dulu</title>"),
             "/err": (500, "text/html", "<title>Error</title>"),
             "/notitle": (200, "text/html", "<html><body>tanpa judul</body></html>"),
+            "/with-icon": (
+                200,
+                "text/html; charset=utf-8",
+                "<html><head><title>Ikon</title>"
+                '<link rel="icon" href="/logo.png"></head></html>',
+            ),
         }
         if self.path == "/redir":
             self.send_response(302)
@@ -73,11 +80,40 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(extract_title("<html></html>"), "")
         self.assertEqual(extract_title('<TITLE data-x="1">Atas</TITLE>'), "Atas")
 
+    def test_extract_icon_urls(self):
+        base = "http://127.0.0.1:3001/app/"
+        document = """
+        <html><head>
+          <link rel="apple-touch-icon" href="/apple.png">
+          <link rel="icon" type="image/svg+xml" href="icon.svg">
+          <link rel="shortcut icon" href="//127.0.0.1:3001/favicon.ico">
+          <link rel="icon" href="data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=">
+          <link rel="stylesheet" href="/app.css">
+          <link rel="icon" href="data:text/plain;base64,SGk=">
+          <link rel="icon" href="icon.svg">
+        </head></html>
+        """
+        self.assertEqual(
+            extract_icon_urls(document, base),
+            (
+                "http://127.0.0.1:3001/app/icon.svg",
+                "http://127.0.0.1:3001/favicon.ico",
+                "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=",
+                "http://127.0.0.1:3001/apple.png",
+            ),
+        )
+        self.assertEqual(extract_icon_urls("<html></html>", base), ())
+
     def test_probe_html_and_redirect(self):
         result = probe_http("127.0.0.1", self.port)
         self.assertIsNotNone(result)
         self.assertEqual(result.status, 200)
         self.assertEqual(result.title, "Halo — Dunia")
+        self.assertEqual(result.icon_urls, ())
+        with_icon = probe_http("127.0.0.1", self.port, path="/with-icon")
+        self.assertEqual(
+            with_icon.icon_urls, (f"http://127.0.0.1:{self.port}/logo.png",)
+        )
 
         redirected = probe_http("127.0.0.1", self.port, path="/redir")
         self.assertIsNotNone(redirected)

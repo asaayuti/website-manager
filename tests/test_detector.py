@@ -155,6 +155,31 @@ class DetectorTests(unittest.TestCase):
         )
         self.assertEqual(rec["url"], "http://192.168.1.4:3040")
 
+    def test_detect_collects_icon_candidates(self):
+        rec = self._detect(
+            {
+                "127.0.0.1": ProbeResult(
+                    200,
+                    "ProyekKu",
+                    "/",
+                    icon_urls=(
+                        "http://127.0.0.1:3040/icon.svg",
+                        "http://127.0.0.1:3040/favicon.ico",
+                    ),
+                )
+            }
+        )
+        self.assertEqual(
+            rec["iconCandidates"],
+            ["http://127.0.0.1:3040/icon.svg", "http://127.0.0.1:3040/favicon.ico"],
+        )
+        fallback = self._detect(
+            {"127.0.0.1": ProbeResult(200, "ProyekKu", "/", icon_urls=())}
+        )
+        self.assertEqual(
+            fallback["iconCandidates"], ["http://127.0.0.1:3040/favicon.ico"]
+        )
+
     def test_detect_rejects_empty_or_failed_probe(self):
         self.assertIsNone(self._detect({"127.0.0.1": ProbeResult(200, "", "/")}))
         self.assertIsNone(self._detect({}))

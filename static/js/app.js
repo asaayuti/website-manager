@@ -60,7 +60,8 @@ function updateClock() {
 function gridSignature(snapshot) {
   return JSON.stringify({
     sites: (snapshot.sites || []).map((s) => [
-      s.id, s.name, s.url, s.alive, s.color, s.monogram, s.iconUrl, s.source, s.local, s.port, s.service,
+      s.id, s.name, s.url, s.alive, s.color, s.monogram, s.iconUrl, s.faviconUrl, s.source, s.local, s.port, s.service,
+      (s.remoteUrls || []).map((r) => [r.provider, r.url]),
     ]),
     hidden: (snapshot.hidden || []).map((h) => h.id),
     stats: snapshot.stats,

@@ -10,7 +10,8 @@ pada mode **Operate**. Desain album prangko v1 sudah diganti dan diarsipkan di
 - **Semua ubin situs + ubin Tambah situs berukuran sama** (slot 3 kolom × 1 baris); tidak ada
   kartu sorotan biru atau ubin tinggi. Hero/jam/aksi adalah header, bukan ubin situs.
 - Bidang gelap netral `#08090B`; kartu `#14171B`; satu aksen sinyal oranye `#FF6B3D`; warna masuk
-  lewat chip monogram tiap situs (palet 8 warna Markas).
+  lewat chip monogram tiap situs (palet 8 warna Markas). Situs yang punya favicon menampilkan
+  ikon aslinya di chip gelap netral (fallback monogram berwarna bila ikon tidak ada/gagal).
 - Status jujur lewat teks + bentuk: `Hidup` (dot hijau), `Mati` (dot coral + ubin diredupkan),
   `Tautan luar` (dot cincin), `Memeriksa…`.
 - Gerak hemat: hover-lift ubin dan satu animasi `tile-die` saat situs berubah hidup → mati.
@@ -70,7 +71,8 @@ Palet chip (`[data-color]`, semua pasangan bg/ink lolos AA ≥ 4.5:1 di `tests/t
 - Aksi cepat: tombol `Pindai ulang` (ghost) + `Tambah situs` (oranye), baris meta mono.
 - Ubin situs (`.slot-site`): `<a>` (atau `<button>` saat mati) `.tile.t-site` — padding 18px,
   radius 22px, border 1px `--line`, background `--surface`; baris atas jenis + status; tengah
-  chip 46px (radius 14px, monogram 2 huruf atau gambar ikon) + nama; bawah panah 30px di kanan.
+  chip 46px (radius 14px; favicon situs di atas `#0F1215` dengan padding 5px + `object-fit:
+  contain`, atau monogram 2 huruf berwarna) + nama; bawah panah 30px di kanan.
   Tombol menu `⋯` 28px menempel kiri-bawah (di luar anchor, di dalam slot).
 - Ubin tambah (`.slot-add .t-add`): dashed 1.5px, ring plus 40px, teks "Tambah situs" +
   "Manual, di luar deteksi"; ukuran sama dengan ubin situs, tampil di akhir kelompok `Hidup`.
@@ -89,7 +91,9 @@ Palet chip (`[data-color]`, semua pasangan bg/ink lolos AA ≥ 4.5:1 di `tests/t
 
 - **Ubin hidup** — `<a target="_blank" rel="noopener noreferrer">` dengan `href = effectiveUrl(site)`
   (`url` loopback dari PC, `lanUrl` saat dibuka dari HP di Wi-Fi rumah). Hover: naik 2px, border
-  `--line-2`, background `#171B20`, panah jadi oranye. `<img>` ikon gagal dimuat → fallback monogram.
+  `--line-2`, background `#171B20`, panah jadi oranye. Chip memakai `site.iconUrl || site.faviconUrl`
+  (`<img>` di chip gelap `.has-icon`); ikon gagal dimuat (atau tidak ada, mis. AGY) → fallback
+  monogram berwarna.
 - **Ubin mati** — `<button class="tile is-dead">`: background `#0F1215`, chip grayscale 0.4,
   nama `--muted`, status `● Mati` coral; klik memunculkan toast alasan, bukan navigasi.
 - **Tautan luar / memeriksa** — status `○ Tautan luar` / `○ Memeriksa…`, nominal = host.
@@ -131,6 +135,8 @@ tersembunyi); "Jurnal Lama" adalah entri manual sementara untuk menguji keadaan 
 - `desktop.png` — 1440×900, tampilan utama dengan kelompok `Hidup` dan `Mati`.
 - `desktop-dead.png` — 1440×900 dengan ubin mati buatan (Manual · :59999).
 - Bukti before/after pengelompokan: `/home/sayuti/Pictures/browse-screenshot/2026-12-29-markas-grup-hidup-mati-sebelum-sesudah.png`.
+- Bukti before/after favicon ubin: `/home/sayuti/Pictures/browse-screenshot/2026-12-29-markas-favicon-ubin-sebelum-sesudah.png`
+  (5 situs beralih ke favicon asli; AGY tanpa favicon tetap monogram).
 - `dialog.png` — dialog Tambah situs.
 - `menu.png` — menu aksi ubin.
 - `confirm.png` — dialog konfirmasi hapus.

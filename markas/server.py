@@ -31,6 +31,7 @@ CSP = (
     "script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; "
     "form-action 'self'; frame-ancestors 'none'"
 )
+ICON_CSP = "default-src 'none'; style-src 'unsafe-inline'; sandbox"
 MIME_TYPES = {
     ".html": "text/html; charset=utf-8",
     ".css": "text/css; charset=utf-8",
@@ -90,11 +91,11 @@ class MarkasHandler(BaseHTTPRequestHandler):
             and port == self.server.server_port
         )
 
-    def _security_headers(self) -> None:
+    def _security_headers(self, csp: str = CSP) -> None:
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("X-Frame-Options", "DENY")
-        self.send_header("Content-Security-Policy", CSP)
+        self.send_header("Content-Security-Policy", csp)
         self.send_header(
             "Permissions-Policy", "camera=(), microphone=(), geolocation=()"
         )
@@ -108,6 +109,7 @@ class MarkasHandler(BaseHTTPRequestHandler):
         cache: str,
         head: bool = False,
         close: bool = False,
+        csp: str = CSP,
     ) -> None:
         self.send_response(status)
         self.send_header("Content-Type", content_type)
@@ -116,7 +118,7 @@ class MarkasHandler(BaseHTTPRequestHandler):
         if close:
             self.send_header("Connection", "close")
             self.close_connection = True
-        self._security_headers()
+        self._security_headers(csp)
         self.end_headers()
         if not head:
             self.wfile.write(body)
@@ -175,6 +177,9 @@ class MarkasHandler(BaseHTTPRequestHandler):
             return self._send_json(200, self.server.hub.state(), head=head)
         if path == "/api/health":
             return self._send_json(200, {"ok": True}, head=head)
+        if path.startswith("/api/icon/"):
+            sid = unquote(path[len("/api/icon/") :])
+            return self._serve_icon(sid, head=head)
         if path.startswith("/api/"):
             return self._send_error_json(404, "Endpoint tidak ditemukan.", head=head)
         if path == "/":
@@ -184,6 +189,23 @@ class MarkasHandler(BaseHTTPRequestHandler):
         if path.startswith("/static/"):
             return self._serve_file(unquote(path[len("/static/") :]), head=head)
         return self._send_error_json(404, "Halaman tidak ditemukan.", head=head)
+
+    def _serve_icon(self, site_id: str, *, head: bool) -> None:
+        favicons = getattr(self.server.hub, "favicons", None)
+        if not site_id or favicons is None:
+            return self._send_error_json(404, "Ikon tidak ditemukan.", head=head)
+        item = favicons.read(site_id)
+        if not item:
+            return self._send_error_json(404, "Ikon tidak ditemukan.", head=head)
+        body, content_type, _version = item
+        self._send_bytes(
+            200,
+            body,
+            content_type,
+            cache="public, max-age=3600",
+            head=head,
+            csp=ICON_CSP,
+        )
 
     def _serve_file(self, relative: str, *, head: bool) -> None:
         static_dir = self.server.static_dir

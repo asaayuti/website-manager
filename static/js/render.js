@@ -32,13 +32,47 @@ export function portLabel(site) {
 }
 
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
+const TAILNET_RE = /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./;
+const PRIVATE_RE = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/;
 
-// Dari PC (127.0.0.1/localhost) pakai URL loopback; dari HP (IP LAN) pakai lanUrl
-// yang sudah disiapkan backend (IP LAN mesin + jembatan untuk situs loopback-only).
+export function routeLabel(provider) {
+  if (provider === 'tailscale') return 'Tailscale';
+  if (provider === 'cloudflare') return 'Cloudflare';
+  return provider || '';
+}
+
+function isTailnetHost(host) {
+  return host.endsWith('.ts.net') || TAILNET_RE.test(host);
+}
+
+function isPrivateHost(host) {
+  return (
+    LOOPBACK_HOSTS.has(host) ||
+    host.startsWith('127.') ||
+    PRIVATE_RE.test(host) ||
+    host.endsWith('.local')
+  );
+}
+
+function remoteChoice(site, host) {
+  const routes = Array.isArray(site.remoteUrls) ? site.remoteUrls : [];
+  if (!routes.length) return null;
+  const tailscale = routes.find((item) => item.provider === 'tailscale');
+  const cloudflare = routes.find((item) => item.provider === 'cloudflare');
+  if (isTailnetHost(host)) return tailscale?.url || null;
+  if (!isPrivateHost(host)) return cloudflare?.url || tailscale?.url || null;
+  return null;
+}
+
+// Dari PC (127.0.0.1/localhost) pakai URL loopback; dari HP di Wi-Fi pakai lanUrl;
+// dari Tailscale/Cloudflare pakai alamat remote yang cocok bila tersedia.
 export function effectiveUrl(site) {
   const host = window.location.hostname;
   const viaLoopback = LOOPBACK_HOSTS.has(host) || host.startsWith('127.');
-  return !viaLoopback && site.lanUrl ? site.lanUrl : site.url;
+  if (viaLoopback) return site.url;
+  const remote = remoteChoice(site, host);
+  if (remote) return remote;
+  return site.lanUrl || site.url;
 }
 
 export function deadMessage(site) {
@@ -80,16 +114,27 @@ export function buildTile(site, { justDied = false } = {}) {
   const body = span('tile-body');
   const chip = span('chip');
   chip.dataset.color = site.color || 'cream';
-  if (site.iconUrl) {
+  chip.setAttribute('aria-hidden', 'true');
+  const iconSrc = site.iconUrl || site.faviconUrl;
+  if (iconSrc) {
+    chip.classList.add('has-icon');
     const img = document.createElement('img');
     img.className = 'chip-img';
     img.alt = '';
     img.loading = 'lazy';
-    img.src = site.iconUrl;
-    img.addEventListener('error', () => img.replaceWith(document.createTextNode(site.monogram || '?')), { once: true });
+    img.decoding = 'async';
+    img.src = iconSrc;
+    img.addEventListener(
+      'error',
+      () => {
+        img.remove();
+        chip.classList.remove('has-icon');
+        chip.textContent = site.monogram || '?';
+      },
+      { once: true },
+    );
     chip.append(img);
   } else {
-    chip.setAttribute('aria-hidden', 'true');
     chip.textContent = site.monogram || '?';
   }
   const name = document.createElement('h2');
@@ -98,6 +143,13 @@ export function buildTile(site, { justDied = false } = {}) {
   body.append(chip, name);
 
   const foot = span('tile-foot');
+  const remoteUrls = Array.isArray(site.remoteUrls) ? site.remoteUrls : [];
+  if (remoteUrls.length) {
+    const providers = [...new Set(remoteUrls.map((item) => routeLabel(item.provider)))];
+    const route = span('tile-route', providers.filter(Boolean).join(' · '));
+    route.title = remoteUrls.map((item) => item.url).join(' · ');
+    foot.append(route);
+  }
   const arrow = span('arrow');
   arrow.setAttribute('aria-hidden', 'true');
   arrow.innerHTML = ARROW_SVG;

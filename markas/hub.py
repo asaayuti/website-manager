@@ -6,9 +6,9 @@ import logging
 import threading
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
-from . import detector, netinfo, probe
+from . import detector, icons, netinfo, probe, routes
 from .bridge import BridgeManager
 from .naming import PALETTE
 from .store import Store, build_state, iso_now
@@ -28,6 +28,8 @@ class Hub:
         local_check=None,
         bridges=None,
         lan_ip_fn=None,
+        favicon_fetch=None,
+        routes_fn=None,
     ):
         self.store = store
         self.scan_fn = scan_fn or detector.scan
@@ -35,6 +37,10 @@ class Hub:
         self.local_check = local_check or probe.is_local_url
         self.bridges = bridges if bridges is not None else BridgeManager()
         self.lan_ip_fn = lan_ip_fn or netinfo.primary_lan_ip
+        self.favicons = icons.FaviconStore(store.dir)
+        self.favicon_fetch = favicon_fetch or icons.fetch_icon
+        self.routes_fn = routes_fn or routes.discover
+        self._remote_routes: dict[int, list[dict]] = {}
         self.ignore_ports = set(ignore_ports)
         self.interval = interval
         self._scan_lock = threading.Lock()
@@ -49,6 +55,10 @@ class Hub:
             self._scanning = True
             try:
                 records = self.scan_fn(ignore_ports=self.ignore_ports)
+                try:
+                    self._remote_routes = routes.by_port(self.routes_fn())
+                except Exception:
+                    log.exception("gagal mendeteksi rute Tailscale/Cloudflare")
                 now = iso_now()
                 old = {rec.get("id"): rec for rec in self.store.snapshot_detected()}
                 palette = list(PALETTE)
@@ -93,9 +103,74 @@ class Hub:
                             }
                         )
                 self.store.replace_detected(merged)
+                self._ensure_auto_favicons(merged)
             finally:
                 self._scanning = False
             self.refresh_manual()
+
+    @staticmethod
+    def _auto_icon_candidates(record: dict) -> list[str]:
+        candidates: list[str] = []
+        raw = record.get("iconCandidates")
+        if isinstance(raw, list):
+            candidates.extend(
+                item for item in raw if isinstance(item, str) and item.strip()
+            )
+        url = record.get("url")
+        if isinstance(url, str) and url:
+            fallback = urljoin(url, "/favicon.ico")
+            if fallback not in candidates:
+                candidates.append(fallback)
+        return candidates
+
+    def _ensure_auto_favicons(self, records: list[dict]) -> None:
+        jobs: list[tuple[str, list[str]]] = []
+        for record in records:
+            sid = record.get("id")
+            if not record.get("alive") or not isinstance(sid, str) or not sid:
+                continue
+            candidates = self._auto_icon_candidates(record)
+            if candidates:
+                jobs.append((sid, candidates))
+        if not jobs:
+            return
+
+        def work(job: tuple[str, list[str]]) -> None:
+            sid, candidates = job
+            try:
+                self.favicons.ensure(sid, candidates, fetch=self.favicon_fetch)
+            except Exception:  # pragma: no cover - pertahanan terakhir
+                log.exception("gagal menyiapkan favicon %s", sid)
+
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            list(pool.map(work, jobs))
+
+    def _ensure_manual_favicons(
+        self, sites: list[dict], results: dict[str, bool]
+    ) -> None:
+        jobs: list[tuple[str, list[str]]] = []
+        for site in sites:
+            sid = site.get("id")
+            if not sid or site.get("iconUrl"):
+                continue
+            if results.get(sid) is not True:
+                continue
+            url = site.get("url", "")
+            if not isinstance(url, str) or not url:
+                continue
+            jobs.append((sid, [urljoin(url, "/favicon.ico")]))
+        if not jobs:
+            return
+
+        def work(job: tuple[str, list[str]]) -> None:
+            sid, candidates = job
+            try:
+                self.favicons.ensure(sid, candidates, fetch=self.favicon_fetch)
+            except Exception:  # pragma: no cover - pertahanan terakhir
+                log.exception("gagal menyiapkan favicon manual %s", sid)
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            list(pool.map(work, jobs))
 
     def refresh_manual(self) -> None:
         """Cek status entri manual yang mengarah ke host lokal, lalu selaraskan jembatan LAN."""
@@ -120,6 +195,7 @@ class Hub:
                 if sid and alive is not None:
                     results[sid] = alive
         self._manual_alive = results
+        self._ensure_manual_favicons(sites, results)
         self._sync_bridges()
 
     def _lan_ip(self) -> str | None:
@@ -196,7 +272,13 @@ class Hub:
             dict(self._manual_alive),
             now=iso_now(),
             lan_ip=self._lan_ip(),
+            remote_routes=self._remote_routes,
         )
+        for group in ("sites", "hidden"):
+            for site in state.get(group, []):
+                sid = site.get("id")
+                if isinstance(sid, str) and sid:
+                    site["faviconUrl"] = self.favicons.url_for(sid)
         state["scanning"] = self._scanning
         state["interval"] = self.interval
         return state

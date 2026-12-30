@@ -236,7 +236,19 @@ def _manual_lan_url(url: str, lan_ip: str | None) -> str:
     return url
 
 
-def _public_auto(record: dict, lan_ip: str | None = None) -> dict:
+def _remote_urls(remote_routes: dict | None, port) -> list[dict]:
+    if not isinstance(remote_routes, dict) or port is None:
+        return []
+    try:
+        items = remote_routes.get(int(port)) or remote_routes.get(port) or []
+    except (TypeError, ValueError):
+        return []
+    return [dict(item) for item in items if isinstance(item, dict)]
+
+
+def _public_auto(
+    record: dict, lan_ip: str | None = None, remote_routes: dict | None = None
+) -> dict:
     url = record.get("url", "")
     return {
         "id": record.get("id"),
@@ -244,12 +256,14 @@ def _public_auto(record: dict, lan_ip: str | None = None) -> dict:
         "port": record.get("port"),
         "url": url,
         "lanUrl": _auto_lan_url(record, url, lan_ip),
+        "remoteUrls": _remote_urls(remote_routes, record.get("port")),
         "name": record.get("name") or f"Port {record.get('port')}",
         "monogram": record.get("monogram") or derive_monogram(record.get("name", "")),
         "color": record.get("color") or pick_color(str(record.get("id", ""))),
         "alive": bool(record.get("alive", False)),
         "local": True,
         "iconUrl": None,
+        "faviconUrl": None,
         "service": record.get("service"),
         "pageTitle": record.get("pageTitle", ""),
         "hint": record.get("hint", ""),
@@ -260,7 +274,11 @@ def _public_auto(record: dict, lan_ip: str | None = None) -> dict:
 
 
 def _public_manual(
-    site: dict, alive: bool | None, is_local: bool, lan_ip: str | None = None
+    site: dict,
+    alive: bool | None,
+    is_local: bool,
+    lan_ip: str | None = None,
+    remote_routes: dict | None = None,
 ) -> dict:
     name = site.get("name", "")
     url = site.get("url", "")
@@ -276,12 +294,14 @@ def _public_manual(
         "port": port if is_local or explicit_port else None,
         "url": url,
         "lanUrl": _manual_lan_url(url, lan_ip),
+        "remoteUrls": _remote_urls(remote_routes, port),
         "name": name,
         "monogram": site.get("monogram") or derive_monogram(name),
         "color": site.get("color") or pick_color(str(site.get("id", ""))),
         "alive": alive if is_local else None,
         "local": bool(is_local),
         "iconUrl": site.get("iconUrl"),
+        "faviconUrl": None,
         "service": None,
         "pageTitle": "",
         "hint": "",
@@ -299,6 +319,7 @@ def build_state(
     manual_alive: dict[str, bool],
     now: str | None = None,
     lan_ip: str | None = None,
+    remote_routes: dict | None = None,
 ) -> dict:
     """Gabungkan entri auto + manual menjadi state publik yang siap dikirim ke UI."""
     hidden_set = set(hidden)
@@ -309,17 +330,17 @@ def build_state(
     hidden_records: list[dict] = []
     for record in detected:
         if record.get("id") in hidden_set:
-            hidden_records.append(_public_auto(record, lan_ip))
+            hidden_records.append(_public_auto(record, lan_ip, remote_routes))
             continue
         if record.get("port") in manual_ports:
             continue  # entri manual dengan port sama menggantikan hasil deteksi
-        sites.append(_public_auto(record, lan_ip))
+        sites.append(_public_auto(record, lan_ip, remote_routes))
 
     for site in manual:
         sid = site.get("id", "")
         is_local = sid in manual_alive or local_port(site.get("url", "")) is not None
         alive = manual_alive.get(sid) if sid in manual_alive else None
-        sites.append(_public_manual(site, alive, is_local, lan_ip))
+        sites.append(_public_manual(site, alive, is_local, lan_ip, remote_routes))
 
     sites.sort(
         key=lambda item: ((item.get("name") or "").casefold(), item.get("id") or "")

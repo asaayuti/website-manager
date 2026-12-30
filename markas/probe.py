@@ -7,10 +7,12 @@ import ipaddress
 import re
 import socket
 import ssl
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
 MAX_BODY = 65536
+MAX_ICON_LINKS = 8
 USER_AGENT = "Markas/1.0 (launcher lokal)"
 
 
@@ -19,6 +21,56 @@ class ProbeResult:
     status: int
     title: str
     path: str
+    icon_urls: tuple[str, ...] = field(default_factory=tuple)
+
+
+class _IconLinkParser(HTMLParser):
+    """Kumpulkan href dari <link rel="icon"> dan apple-touch-icon."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.icons: list[str] = []
+        self.apple: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() != "link":
+            return
+        data = {name.lower(): (value or "") for name, value in attrs}
+        href = data.get("href", "").strip()
+        if not href:
+            return
+        rel = {token.lower() for token in data.get("rel", "").split()}
+        if "icon" in rel:
+            self.icons.append(href)
+        elif rel & {"apple-touch-icon", "apple-touch-icon-precomposed"}:
+            self.apple.append(href)
+
+
+def extract_icon_urls(document: str, base_url: str) -> tuple[str, ...]:
+    """Ambil URL ikon dari HTML (rel=icon lalu apple-touch-icon), sudah di-resolve."""
+    parser = _IconLinkParser()
+    try:
+        parser.feed(document)
+        parser.close()
+    except Exception:
+        pass
+    urls: list[str] = []
+    for href in parser.icons + parser.apple:
+        resolved = urljoin(base_url, href)
+        parts = urlsplit(resolved)
+        if parts.scheme in ("http", "https"):
+            if not parts.hostname:
+                continue
+        elif parts.scheme == "data":
+            if not resolved.lower().startswith("data:image/"):
+                continue
+        else:
+            continue
+        if resolved not in urls:
+            urls.append(resolved)
+            if len(urls) >= MAX_ICON_LINKS:
+                break
+    return tuple(urls)
 
 
 def fmt_host(host: str) -> str:
@@ -96,8 +148,13 @@ def probe_http(
             return None
         if not (200 <= status < 400 or status in (401, 403)):
             return None
+        document = _decode(body, content_type)
+        page_url = build_url(host, port, "http", path)
         return ProbeResult(
-            status=status, title=extract_title(_decode(body, content_type)), path=path
+            status=status,
+            title=extract_title(document),
+            path=path,
+            icon_urls=extract_icon_urls(document, page_url),
         )
     return None
 
