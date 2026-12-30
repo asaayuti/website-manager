@@ -32,7 +32,7 @@ album prangko lama diarsipkan di `archive/ui-album-prangko/`.
 - **Sembunyikan / tampilkan lagi** — entri otomatis bisa disembunyikan lewat menu `⋯`;
   daftar tersembunyi ada di tautan *Situs tersembunyi* di bar kolofon. Entri yang
   disembunyikan juga tidak dijembatani ke LAN (bridge-nya ditutup).
-- **Cari & saring** — tombol `/` memfokuskan pencarian; tab `Semua`, `Lokal`, `Manual`, `Mati`.
+- **Cari & saring** — tombol `/` memfokuskan pencarian; tab `Semua`, `Lokal`, `Tailscale`, `Manual`, `Mati`.
 - **Status hidup** — pemindaian latar tiap 8 detik dan tombol **Pindai ulang**. Situs baru
   dicap mati setelah gagal dua kali berturut-turut, supaya probe yang lambat tidak membuat
   status salah.

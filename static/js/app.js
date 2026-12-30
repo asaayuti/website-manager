@@ -137,7 +137,10 @@ function formatClock(iso) {
 function renderFilters() {
   if (!state) return;
   const stats = state.stats || {};
-  const counts = { all: stats.total, local: stats.local, manual: stats.manual, dead: stats.dead };
+  const tailscale = (state.sites || []).filter((site) =>
+    (site.remoteUrls || []).some((route) => route.provider === 'tailscale'),
+  ).length;
+  const counts = { all: stats.total, local: stats.local, manual: stats.manual, dead: stats.dead, tailscale };
   for (const button of filterButtons) {
     const key = button.dataset.filter;
     button.setAttribute('aria-pressed', String(filter === key));
@@ -150,11 +153,15 @@ function filteredSites() {
   const q = query.trim().toLowerCase();
   return (state?.sites || []).filter((site) => {
     if (filter === 'local' && !site.local) return false;
+    if (filter === 'tailscale' && !(site.remoteUrls || []).some((route) => route.provider === 'tailscale')) {
+      return false;
+    }
     if (filter === 'manual' && site.source !== 'manual') return false;
     if (filter === 'dead' && site.alive !== false) return false;
     if (!q) return true;
     const haystack = [
       site.name, site.url, site.host || '', site.service || '', site.hint || '', `:${site.port ?? ''}`,
+      ...(site.remoteUrls || []).map((route) => route.url || ''),
     ].join(' ').toLowerCase();
     return haystack.includes(q);
   });
@@ -271,6 +278,11 @@ function showEmpty(q) {
   } else if (filter === 'local') {
     title = 'Tidak ada situs lokal';
     text = 'Semua situs di album ini berasal dari entri manual.';
+    actionLabel = 'Tampilkan semua';
+    handler = () => setFilter('all');
+  } else if (filter === 'tailscale') {
+    title = 'Belum ada situs Tailscale';
+    text = 'Belum ada situs lokal yang punya rute Tailscale Serve aktif.';
     actionLabel = 'Tampilkan semua';
     handler = () => setFilter('all');
   } else if (filter === 'manual') {
