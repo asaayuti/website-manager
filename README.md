@@ -75,12 +75,37 @@ Website Manager berjalan di http://0.0.0.0:4790 (data: /home/sayuti/Documents/pr
 
 ## Install sebagai aplikasi (PWA Chrome)
 
-Tidak ada launcher `.desktop` kustom yang dipasang; ikon Desktop/dock dibuat sendiri lewat PWA:
+Cara utama membuat ikon Desktop/dock adalah lewat PWA Chrome:
 
 1. Buka http://127.0.0.1:4790 di Chrome (harus `127.0.0.1` / `localhost`, bukan IP LAN).
 2. Klik ikon **Install** di address bar, atau menu ⋮ → *Cast, save and share* → *Install page as app…*
    (label bisa beda tergantung versi Chrome).
 3. Chrome membuat launcher & ikon **Website Manager** sendiri di Desktop/dock/menu aplikasi.
+
+### Launcher Desktop manual (opsional)
+
+Launcher `.desktop` kustom tidak di-install otomatis oleh repo. Kalau perlu membuat/menyalinnya
+sendiri (misalnya setelah ganti nama file launcher):
+
+```bash
+cat > ~/Desktop/Website-Manager.desktop <<'EOF'
+[Desktop Entry]
+Version=1.0
+Terminal=false
+Type=Application
+Name=Website Manager
+Exec=/opt/google/chrome/google-chrome --profile-directory=Default --app-id=oahcmhfhopmggmmjlkaodiljojfgiekn
+Icon=/home/sayuti/.local/share/icons/hicolor/512x512/apps/chrome-oahcmhfhopmggmmjlkaodiljojfgiekn-Default.png
+StartupWMClass=chrome-oahcmhfhopmggmmjlkaodiljojfgiekn-Default
+EOF
+chmod +x ~/Desktop/Website-Manager.desktop
+gio set ~/Desktop/Website-Manager.desktop metadata::trusted true
+```
+
+`app-id` dan path ikon di atas milik instalasi PWA di mesin ini; sesuaikan lewat file
+`~/.local/share/applications/chrome-*-Default.desktop` bila berbeda. Di GNOME, file `.desktop`
+yang baru dibuat/di-rename wajib punya `metadata::trusted true`; tanpa itu icon Desktop
+disembunyikan. Jika icon belum muncul, refresh Desktop atau login ulang singkat.
 
 Pendukung PWA: `static/manifest.webmanifest` (nama, warna, `display: standalone`) + `static/icons/`
 (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `icon-180.png`) + `<link rel="manifest">`
