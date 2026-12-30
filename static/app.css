@@ -1,4 +1,4 @@
-/* Markas — fondasi UI Bento: token, tipografi, header, dialog, menu, toast. */
+/* Website Manager — fondasi UI Bento: token, tipografi, header, dialog, menu, toast. */
 
 @font-face {
   font-family: "Bricolage Grotesque";
@@ -180,14 +180,9 @@ a { color: inherit; }
 .brand-mark {
   width: 34px;
   height: 34px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 800;
-  font-size: 19px;
-  letter-spacing: -0.04em;
+  flex: none;
+  display: block;
+  border-radius: 9px;
 }
 .brand-name { font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
 

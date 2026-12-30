@@ -1,7 +1,7 @@
 import unittest
 from unittest import mock
 
-from markas import netinfo
+from website_manager import netinfo
 
 
 class _Result:
@@ -28,13 +28,13 @@ class NetinfoTests(unittest.TestCase):
         netinfo.refresh_cache(force=True)
 
     def test_detect_parses_ip_output(self):
-        with mock.patch("markas.netinfo.subprocess.run", side_effect=_fake_run):
+        with mock.patch("website_manager.netinfo.subprocess.run", side_effect=_fake_run):
             lan_ip, ips = netinfo.refresh_cache(force=True)
         self.assertEqual(lan_ip, "192.168.1.4")
         self.assertEqual(ips, ["192.168.1.4", "100.86.22.78", "172.17.0.1"])
 
     def test_fallback_when_ip_command_missing(self):
-        with mock.patch("markas.netinfo.subprocess.run", side_effect=OSError):
+        with mock.patch("website_manager.netinfo.subprocess.run", side_effect=OSError):
             lan_ip, ips = netinfo._detect()
         self.assertTrue(lan_ip is None or not lan_ip.startswith("127."))
         self.assertIsInstance(ips, list)

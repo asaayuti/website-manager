@@ -5,7 +5,7 @@ import unittest
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from markas.bridge import BridgeManager, TcpBridge
+from website_manager.bridge import BridgeManager, TcpBridge
 
 
 class _Hello(BaseHTTPRequestHandler):

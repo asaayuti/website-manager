@@ -1,6 +1,6 @@
 """Jembatan TCP LAN → loopback untuk situs yang hanya listen di 127.0.0.1.
 
-Markas membuka listener di IP LAN mesin (mis. 192.168.1.4:3001) dan meneruskan
+Website Manager membuka listener di IP LAN mesin (mis. 192.168.1.4:3001) dan meneruskan
 byte dua arah ke 127.0.0.1:3001, sehingga HP di Wi-Fi rumah bisa membuka situs
 yang aslinya loopback-only tanpa mengubah konfigurasi service aslinya.
 """
@@ -11,7 +11,7 @@ import logging
 import socket
 import threading
 
-log = logging.getLogger("markas.bridge")
+log = logging.getLogger("website_manager.bridge")
 
 
 class TcpBridge:
@@ -49,7 +49,7 @@ class TcpBridge:
         self._sock = sock
         self._thread = threading.Thread(
             target=self._accept_loop,
-            name=f"markas-bridge-{self.listen_port}",
+            name=f"website-manager-bridge-{self.listen_port}",
             daemon=True,
         )
         self._thread.start()

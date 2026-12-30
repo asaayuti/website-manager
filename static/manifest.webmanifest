@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Markas — Album situs pribadi",
-  "short_name": "Markas",
+  "name": "Website Manager — Album situs pribadi",
+  "short_name": "Website Manager",
   "description": "Peluncur situs pribadi lokal: semua website dalam satu kisi, satu klik untuk membuka.",
   "lang": "id",
   "start_url": "/",

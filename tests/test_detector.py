@@ -2,9 +2,9 @@ import os
 import tempfile
 import unittest
 
-from markas import detector
-from markas.detector import Listener, choose_hosts, parse_proc_net, unit_for_pid
-from markas.probe import ProbeResult
+from website_manager import detector
+from website_manager.detector import Listener, choose_hosts, parse_proc_net, unit_for_pid
+from website_manager.probe import ProbeResult
 
 
 class DetectorTests(unittest.TestCase):

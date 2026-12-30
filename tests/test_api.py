@@ -6,10 +6,10 @@ import threading
 import unittest
 from unittest import mock
 
-from markas.hub import Hub
-from markas.icons import IconData
-from markas.server import create_server
-from markas.store import Store
+from website_manager.hub import Hub
+from website_manager.icons import IconData
+from website_manager.server import create_server
+from website_manager.store import Store
 
 PNG_BYTES = b"\x89PNG\r\n\x1a\n" + b"\x00" * 16
 
@@ -64,7 +64,7 @@ class ApiTests(unittest.TestCase):
         static_dir = os.path.join(self.tmp.name, "static")
         os.makedirs(static_dir)
         with open(os.path.join(static_dir, "index.html"), "w") as handle:
-            handle.write("<!doctype html><title>Markas uji</title>")
+            handle.write("<!doctype html><title>Website Manager uji</title>")
         with open(os.path.join(static_dir, "app.css"), "w") as handle:
             handle.write("body{color:red}")
         with open(os.path.join(self.tmp.name, "rahasia.txt"), "w") as handle:
@@ -141,7 +141,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual((status, health), (200, {"ok": True}))
 
     def test_state_includes_remote_routes(self):
-        from markas.routes import RemoteRoute
+        from website_manager.routes import RemoteRoute
 
         self.hub.routes_fn = lambda: [
             RemoteRoute("tailscale", "https://pc.ts.net", 3001),
@@ -244,7 +244,7 @@ class ApiTests(unittest.TestCase):
     def test_static_files_and_traversal(self):
         status, raw = self.request("GET", "/")
         self.assertEqual(status, 200)
-        self.assertIn(b"Markas uji", raw)
+        self.assertIn(b"Website Manager uji", raw)
         status, raw = self.request("GET", "/static/app.css")
         self.assertEqual(status, 200)
         self.assertIn(b"color:red", raw)
@@ -434,7 +434,7 @@ class ApiTests(unittest.TestCase):
 
     def test_lan_host_and_origin_allowed(self):
         with mock.patch(
-            "markas.netinfo.lan_ips", return_value=["192.168.1.4", "100.86.22.78"]
+            "website_manager.netinfo.lan_ips", return_value=["192.168.1.4", "100.86.22.78"]
         ):
             status, state = self.json_request(
                 "POST",

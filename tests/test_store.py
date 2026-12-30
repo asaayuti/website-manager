@@ -3,7 +3,7 @@ import os
 import tempfile
 import unittest
 
-from markas.store import Store, ValidationError, build_state, validate_site_fields
+from website_manager.store import Store, ValidationError, build_state, validate_site_fields
 
 
 def _auto(port, name, alive=True, **extra):

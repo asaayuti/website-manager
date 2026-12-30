@@ -1,4 +1,4 @@
-/* Markas — kisi bento & ubin situs: semua ubin seragam, chip warna, status, menu. */
+/* Website Manager — kisi bento & ubin situs: semua ubin seragam, chip warna, status, menu. */
 
 .bento {
   display: grid;
@@ -41,7 +41,7 @@
 .slot { position: relative; min-width: 0; }
 .slot-site .tile, .slot-add .tile { width: 100%; height: 100%; }
 
-/* Palet chip (sama dengan palet Markas) */
+/* Palet chip (sama dengan palet Website Manager) */
 [data-color="mustard"] { --chip-bg: #E9B64A; --chip-ink: #1F1A0E; }
 [data-color="coral"] { --chip-bg: #F09072; --chip-ink: #24120D; }
 [data-color="sage"] { --chip-bg: #A8C6A1; --chip-ink: #122016; }

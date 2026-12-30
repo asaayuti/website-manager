@@ -1,0 +1,14 @@
+[Unit]
+Description=Website Manager — album situs pribadi lokal (port 4790)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/sayuti/Documents/projects/web/website-manager
+ExecStart=/home/sayuti/Documents/projects/web/website-manager/scripts/start-website-manager.sh
+Restart=on-failure
+RestartSec=2
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

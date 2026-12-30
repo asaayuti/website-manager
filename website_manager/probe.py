@@ -13,7 +13,7 @@ from urllib.parse import urljoin, urlsplit
 
 MAX_BODY = 65536
 MAX_ICON_LINKS = 8
-USER_AGENT = "Markas/1.0 (launcher lokal)"
+USER_AGENT = "WebsiteManager/1.0 (launcher lokal)"
 
 
 @dataclass(frozen=True)

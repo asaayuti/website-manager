@@ -311,7 +311,7 @@ def scan(
         return []
 
     inode_pids = map_inodes_to_pids({ls.inode for ls in listeners}, proc_root=proc_root)
-    # Socket milik proses Markas sendiri (server HTTP + jembatan LAN) tidak ikut dipindai.
+    # Socket milik proses Website Manager sendiri (server HTTP + jembatan LAN) tidak ikut dipindai.
     own_pids = {os.getpid()} if exclude_pids is None else set(exclude_pids)
     listeners = [ls for ls in listeners if inode_pids.get(ls.inode) not in own_pids]
     if not listeners:

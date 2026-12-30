@@ -1,4 +1,4 @@
-"""Server HTTP Markas: file statis + API JSON lokal (loopback + IP LAN mesin)."""
+"""Server HTTP Website Manager: file statis + API JSON lokal (loopback + IP LAN mesin)."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from urllib.parse import unquote, urlsplit
 from . import netinfo
 from .store import ValidationError, validate_site_fields
 
-log = logging.getLogger("markas.server")
+log = logging.getLogger("website_manager.server")
 
 MAX_BODY = 64 * 1024
 BASE_HOSTNAMES = {"127.0.0.1", "localhost", "::1"}
@@ -45,7 +45,7 @@ MIME_TYPES = {
 }
 
 
-class MarkasHTTPServer(ThreadingHTTPServer):
+class WebsiteManagerHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
 
@@ -55,11 +55,11 @@ class MarkasHTTPServer(ThreadingHTTPServer):
         self.static_dir = Path(static_dir).resolve()
 
 
-class MarkasHandler(BaseHTTPRequestHandler):
+class WebsiteManagerHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
-    server_version = "Markas/1.0"
+    server_version = "WebsiteManager/1.0"
     sys_version = ""
-    server: MarkasHTTPServer
+    server: WebsiteManagerHTTPServer
 
     def log_message(self, fmt, *args):  # noqa: D401 - bungkam log akses rutin
         return
@@ -296,5 +296,5 @@ class MarkasHandler(BaseHTTPRequestHandler):
             return self._send_error_json(500, "Terjadi kesalahan di server.")
 
 
-def create_server(host: str, port: int, hub, static_dir) -> MarkasHTTPServer:
-    return MarkasHTTPServer((host, port), MarkasHandler, hub=hub, static_dir=static_dir)
+def create_server(host: str, port: int, hub, static_dir) -> WebsiteManagerHTTPServer:
+    return WebsiteManagerHTTPServer((host, port), WebsiteManagerHandler, hub=hub, static_dir=static_dir)

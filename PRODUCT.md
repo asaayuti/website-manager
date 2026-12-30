@@ -25,7 +25,7 @@ Bukan sekadar daftar bookmark: situs lokal ditemukan otomatis dari port + servic
 ## Operating Context
 
 - Mesin: Linux, service systemd user (`meja-cockpit`, `clip-studio-frontend`, `clip-studio-backend`, `agy-quota-monitor`, `opencode-setup-web`, `proyekku`, `tokenharbor-proxy`, dll) dan proses ad-hoc.
-- Dari PC semua akses lewat `http://127.0.0.1:<port>`; dari HP di Wi-Fi rumah lewat `http://192.168.1.4:4790` dan tautan ubin memakai IP LAN (`lanUrl`). Sebagian service hanya bind ke loopback (ProyekKu, AGY Quota Monitor, Token Harbor) sehingga dijembatani TCP oleh Markas di IP LAN port yang sama; Meja Cockpit bind ke IP LAN; sisanya bind `0.0.0.0`.
+- Dari PC semua akses lewat `http://127.0.0.1:<port>`; dari HP di Wi-Fi rumah lewat `http://192.168.1.4:4790` dan tautan ubin memakai IP LAN (`lanUrl`). Sebagian service hanya bind ke loopback (ProyekKu, AGY Quota Monitor, Token Harbor) sehingga dijembatani TCP oleh Website Manager di IP LAN port yang sama; Meja Cockpit bind ke IP LAN; sisanya bind `0.0.0.0`.
 - Bahasa antarmuka: Indonesia, santai dan lugas.
 
 ## Capabilities and Constraints
@@ -35,7 +35,7 @@ Bukan sekadar daftar bookmark: situs lokal ditemukan otomatis dari port + servic
 - Entri manual: tambah, ubah, hapus (nama, URL, ikon/monogram, warna, catatan).
 - Entri otomatis bisa disembunyikan dan ditampilkan lagi.
 - Status hidup/mati tiap situs, pencarian cepat, pindai ulang.
-- Hanya jaringan rumah (Wi-Fi/LAN): Markas bind `0.0.0.0:4790`, tanpa PIN/login (pilihan user), tanpa data keluar mesin; `--host 127.0.0.1` tersedia untuk mode PC saja.
+- Hanya jaringan rumah (Wi-Fi/LAN): Website Manager bind `0.0.0.0:4790`, tanpa PIN/login (pilihan user), tanpa data keluar mesin; `--host 127.0.0.1` tersedia untuk mode PC saja.
 - Tautan ubin menyesuaikan asal halaman: dari PC memakai loopback (`url`), dari HP memakai `lanUrl` (IP LAN + jembatan TCP untuk situs loopback-only).
 - Desain UI aktif: Bento Grid gelap dengan semua ubin situs + Tambah situs berukuran sama (diterapkan dari `mockups/bento/`; UI album prangko lama diarsipkan).
 - Validasi Host/Origin hanya mengizinkan loopback + alamat IP milik mesin ini dan port server.
@@ -43,7 +43,7 @@ Bukan sekadar daftar bookmark: situs lokal ditemukan otomatis dari port + servic
 
 ## Brand Commitments
 
-Nama kerja: **Markas** — pusat kendali situs pribadi. Tidak ada aset merek sebelumnya.
+Nama kerja: **Website Manager** — pusat kendali situs pribadi. Tidak ada aset merek sebelumnya.
 
 ## Evidence on Hand
 

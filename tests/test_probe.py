@@ -3,7 +3,7 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from markas.probe import (
+from website_manager.probe import (
     check_url,
     extract_icon_urls,
     extract_title,

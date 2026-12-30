@@ -5,9 +5,9 @@ primary_target: "static/index.html"
 related_targets: []
 ---
 
-# Surface brief — Markas (`/`)
+# Surface brief — Website Manager (`/`)
 
-- **Scope:** Halaman launcher tunggal Markas (grid ikon situs + pencarian + tambah/sunting/sembunyikan situs + status hidup/mati). Tanpa halaman lain, tanpa chat, tanpa login.
+- **Scope:** Halaman launcher tunggal Website Manager (grid ikon situs + pencarian + tambah/sunting/sembunyikan situs + status hidup/mati). Tanpa halaman lain, tanpa chat, tanpa login.
 - **Mode:** Operate
 - **Audience:** Sayuti, pemilik mesin Linux dengan banyak website/dashboard lokal; satu pengguna, lokal only (`127.0.0.1:4790`).
 - **Job:** Dalam sekali pandang tahu situs mana yang hidup, lalu satu klik membuka situs yang benar; bisa menambah situs manual dan menyembunyikan hasil deteksi.
@@ -38,7 +38,7 @@ related_targets: []
 - **THESIS:** Situs milik Sayuti bukan daftar tautan abu-abu; mereka koleksi prangko di satu album — tiap situs satu prangko dengan monogram, warna tinta, dan nominal port, dan yang mati dicap "DITUTUP".
 - **OWN-WORLD:** Halaman album hijau botol `#0E3A35`, prangko kertas krem `#F6EFDD` bertepi perforasi, delapan warna tinta (mustard, coral, sage, sky, rose, lilac, indigo, cream) dengan tinta gelap/terang yang lolos AA; Bricolage Grotesque (display + UI) dan Fragment Mono (port, tanggal, status); satu aksen sinyal `#F26B3A`; cap pos oxblood `#9B2B1F`.
 - **STORY:** Pemilik langsung melihat semua situsnya sebagai kisi prangko bernomor port, tahu mana yang hidup (terang) dan mana yang dicap mati, mencari dengan mengetik, klik prangko hidup untuk membuka situs, serta menambah, menyunting, menyembunyikan, atau menghapus lewat menu prangko.
-- **FIRST VIEWPORT:** Di atas halaman album: wordmark "Markas" besar di kiri, tanggal hari ini dan ringkasan "12 situs · 9 hidup · 3 mati" di kanan; baris alat berisi kolom cari "Cari situs…", tab filter (Semua/Lokal/Manual/Mati), tombol "Pindai ulang" dan tombol sinyal "Tambah situs"; di bawahnya kisi prangko 6 kolom (desktop) / 2 kolom (390px), dengan satu prangko mati bercap DITUTUP di antara prangko hidup.
+- **FIRST VIEWPORT:** Di atas halaman album: wordmark "Website Manager" besar di kiri, tanggal hari ini dan ringkasan "12 situs · 9 hidup · 3 mati" di kanan; baris alat berisi kolom cari "Cari situs…", tab filter (Semua/Lokal/Manual/Mati), tombol "Pindai ulang" dan tombol sinyal "Tambah situs"; di bawahnya kisi prangko 6 kolom (desktop) / 2 kolom (390px), dengan satu prangko mati bercap DITUTUP di antara prangko hidup.
 - **FORM:** Operate, code-led, grounded candidate 3 (album prangko), seed:8c28b668aa272b9a.
 - **FINISH:** "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance".
 

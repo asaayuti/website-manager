@@ -1,4 +1,4 @@
-# DESIGN.md — Markas (Bento)
+# DESIGN.md — Website Manager (Bento)
 
 Sistem visual yang dipakai di `static/app.css` dan `static/tiles.css`. Arah: **Bento Grid gelap**
 pada mode **Operate**. Desain album prangko v1 sudah diganti dan diarsipkan di
@@ -10,7 +10,7 @@ pada mode **Operate**. Desain album prangko v1 sudah diganti dan diarsipkan di
 - **Semua ubin situs + ubin Tambah situs berukuran sama** (slot 3 kolom × 1 baris); tidak ada
   kartu sorotan biru atau ubin tinggi. Hero/jam/aksi adalah header, bukan ubin situs.
 - Bidang gelap netral `#08090B`; kartu `#14171B`; satu aksen sinyal oranye `#FF6B3D`; warna masuk
-  lewat chip monogram tiap situs (palet 8 warna Markas). Situs yang punya favicon menampilkan
+  lewat chip monogram tiap situs (palet 8 warna Website Manager). Situs yang punya favicon menampilkan
   ikon aslinya di chip gelap netral (fallback monogram berwarna bila ikon tidak ada/gagal).
 - Status jujur lewat teks + bentuk: `Hidup` (dot hijau), `Mati` (dot coral + ubin diredupkan),
   `Tautan luar` (dot cincin), `Memeriksa…`.
@@ -64,7 +64,7 @@ Palet chip (`[data-color]`, semua pasangan bg/ink lolos AA ≥ 4.5:1 di `tests/t
   (`.tile-slots`) memakai `display: contents` supaya slot situs menjadi item grid.
 - Slot desktop: hero 8×2 (`t-hero`), jam & aksi 4×1 (`t-clock`, `t-actions`), ubin situs,
   ubin tambah, dan ubin baru semuanya 3×1 (310×150 di 1440px), keadaan kosong 12×1.
-- Hero: brand mark oranye 34px + "Markas", pill ringkasan, headline 2 baris
+- Hero: brand mark oranye 34px + "Website Manager", pill ringkasan, headline 2 baris
   "Semua situs lo, satu klik.", subline, lalu `hero-controls`: search 50px (ikon, input, `kbd /`)
   + 4 filter pill (`Semua`, `Lokal`, `Manual`, `Mati`) dengan hitungan; filter aktif = pill putih.
 - Jam: label `Waktu lokal` / `WIB`, jam besar `clamp(2.2rem, 3vw, 2.75rem)` 750, tanggal.
@@ -134,8 +134,8 @@ tersembunyi); "Jurnal Lama" adalah entri manual sementara untuk menguji keadaan 
 
 - `desktop.png` — 1440×900, tampilan utama dengan kelompok `Hidup` dan `Mati`.
 - `desktop-dead.png` — 1440×900 dengan ubin mati buatan (Manual · :59999).
-- Bukti before/after pengelompokan: `/home/sayuti/Pictures/browse-screenshot/2026-12-29-markas-grup-hidup-mati-sebelum-sesudah.png`.
-- Bukti before/after favicon ubin: `/home/sayuti/Pictures/browse-screenshot/2026-12-29-markas-favicon-ubin-sebelum-sesudah.png`
+- Bukti before/after pengelompokan: `/home/sayuti/Pictures/browse-screenshot/2026-12-29-website_manager-grup-hidup-mati-sebelum-sesudah.png`.
+- Bukti before/after favicon ubin: `/home/sayuti/Pictures/browse-screenshot/2026-12-29-website_manager-favicon-ubin-sebelum-sesudah.png`
   (5 situs beralih ke favicon asli; AGY tanpa favicon tetap monogram).
 - `dialog.png` — dialog Tambah situs.
 - `menu.png` — menu aksi ubin.

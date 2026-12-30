@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Markas — launcher situs pribadi lokal + Wi-Fi rumah.
+"""Website Manager — launcher situs pribadi lokal + Wi-Fi rumah.
 
 Jalankan: python3 server.py [--port 4790] [--data-dir ./data]
 Default bind 0.0.0.0 supaya bisa dibuka dari HP di Wi-Fi rumah; pakai --host 127.0.0.1
@@ -15,17 +15,17 @@ import sys
 import threading
 from pathlib import Path
 
-from markas import netinfo
-from markas.hub import Hub
-from markas.server import create_server
-from markas.store import Store
+from website_manager import netinfo
+from website_manager.hub import Hub
+from website_manager.server import create_server
+from website_manager.store import Store
 
 ROOT = Path(__file__).resolve().parent
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Markas — launcher situs pribadi lokal"
+        description="Website Manager — launcher situs pribadi lokal"
     )
     parser.add_argument(
         "--host",
@@ -63,7 +63,7 @@ def main(argv: list[str] | None = None) -> int:
     hub.start_background()
     host_display = f"[{args.host}]" if ":" in args.host else args.host
     print(
-        f"Markas berjalan di http://{host_display}:{args.port} (data: {args.data_dir})",
+        f"Website Manager berjalan di http://{host_display}:{args.port} (data: {args.data_dir})",
         flush=True,
     )
     if args.host in ("0.0.0.0", "::"):

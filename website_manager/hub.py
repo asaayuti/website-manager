@@ -13,7 +13,7 @@ from .bridge import BridgeManager
 from .naming import PALETTE
 from .store import Store, build_state, iso_now
 
-log = logging.getLogger("markas.hub")
+log = logging.getLogger("website_manager.hub")
 
 
 class Hub:
@@ -244,7 +244,7 @@ class Hub:
             return
         self._stop.clear()
         self._thread = threading.Thread(
-            target=self._loop, name="markas-scan", daemon=True
+            target=self._loop, name="website-manager-scan", daemon=True
         )
         self._thread.start()
 

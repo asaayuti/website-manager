@@ -4,7 +4,7 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from markas.icons import FaviconStore, IconData, detect_image_type, fetch_icon
+from website_manager.icons import FaviconStore, IconData, detect_image_type, fetch_icon
 
 PNG_BYTES = b"\x89PNG\r\n\x1a\n" + b"\x00" * 16
 SVG_BYTES = (

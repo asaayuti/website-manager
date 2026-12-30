@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="12" fill="#0E3A35"/>
-  <g transform="translate(9 7) rotate(-4 23 25)">
-    <path d="M2 0h42v2.2a3 3 0 0 0 0 6V11a3 3 0 0 0 0 6V20a3 3 0 0 0 0 6V29a3 3 0 0 0 0 6V38a3 3 0 0 0 0 6V46H2v-2a3 3 0 0 0 0-6v-3a3 3 0 0 0 0-6v-3a3 3 0 0 0 0-6v-3a3 3 0 0 0 0-6v-3a3 3 0 0 0 0-6z" fill="#F6EFDD"/>
-    <rect x="6" y="5" width="34" height="36" rx="2" fill="#E9B64A"/>
-    <rect x="8.5" y="7.5" width="29" height="31" rx="1" fill="none" stroke="#1F1A0E" stroke-opacity=".28" stroke-width="1"/>
-    <text x="23" y="32" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="22" fill="#1F1A0E">M</text>
-  </g>
-</svg>

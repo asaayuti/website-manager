@@ -1,6 +1,6 @@
 import unittest
 
-from markas.naming import (
+from website_manager.naming import (
     PALETTE,
     clean_service_name,
     clean_title,

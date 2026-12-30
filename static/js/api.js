@@ -6,7 +6,7 @@ async function request(path, options = {}) {
       headers: options.body ? { 'Content-Type': 'application/json' } : undefined,
     });
   } catch {
-    throw new Error('Tidak bisa terhubung ke server Markas.');
+    throw new Error('Tidak bisa terhubung ke server Website Manager.');
   }
   let data = null;
   try {

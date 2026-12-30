@@ -396,7 +396,7 @@ async function loadInitial() {
     els.groups.replaceChildren();
     els.empty.hidden = false;
     els.emptyTitle.textContent = 'Tidak bisa memuat album';
-    els.emptyText.textContent = 'Server Markas tidak menjawab. Pastikan service berjalan, lalu coba lagi.';
+    els.emptyText.textContent = 'Server Website Manager tidak menjawab. Pastikan service berjalan, lalu coba lagi.';
     els.emptyAction.hidden = false;
     els.emptyAction.textContent = 'Coba lagi';
     emptyHandler = loadInitial;

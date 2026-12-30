@@ -1,4 +1,4 @@
-"""Penamaan, monogram, dan palet tinta prangko untuk Markas."""
+"""Penamaan, monogram, dan palet tinta prangko untuk Website Manager."""
 
 from __future__ import annotations
 

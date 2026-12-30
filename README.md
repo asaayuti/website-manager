@@ -1,4 +1,4 @@
-# Markas — album situs pribadi
+# Website Manager — album situs pribadi
 
 Peluncur lokal untuk semua website yang berjalan di mesin ini. Tiap situs tampil sebagai satu
 ubin seragam di kisi **Bento** gelap; klik ubin yang hidup untuk membuka situsnya di tab baru.
@@ -36,32 +36,32 @@ album prangko lama diarsipkan di `archive/ui-album-prangko/`.
 - **Status hidup** — pemindaian latar tiap 8 detik dan tombol **Pindai ulang**. Situs baru
   dicap mati setelah gagal dua kali berturut-turut, supaya probe yang lambat tidak membuat
   status salah.
-- **Akses dari HP (Wi-Fi rumah)** — Markas bind `0.0.0.0:4790`. Saat dibuka dari HP, tautan
+- **Akses dari HP (Wi-Fi rumah)** — Website Manager bind `0.0.0.0:4790`. Saat dibuka dari HP, tautan
   ubin otomatis memakai IP LAN PC (`lanUrl`); situs yang hanya listen di `127.0.0.1`
   (ProyekKu :3001, AGY Quota Monitor :8781, Token Harbor :8788, entri manual loopback)
-  dijembatani TCP oleh Markas di IP LAN dengan port yang sama (`markas/bridge.py`). Dari PC
+  dijembatani TCP oleh Website Manager di IP LAN dengan port yang sama (`website_manager/bridge.py`). Dari PC
   (`127.0.0.1`) tautan tetap memakai alamat loopback.
 - **Tailscale Serve & Cloudflare Tunnel** — rute yang mengarah ke service lokal dideteksi
   otomatis (`tailscale serve status --json`, config cloudflared), ditandai di ubin, dan bisa
-  dibuka/disalin lewat menu `⋯`. Saat Markas dibuka via tailnet/host publik, tautan ubin otomatis
+  dibuka/disalin lewat menu `⋯`. Saat Website Manager dibuka via tailnet/host publik, tautan ubin otomatis
   memakai alamat remote yang cocok.
 - **Lokal & Wi-Fi rumah** — tanpa login/PIN, tanpa dependensi di luar Python 3 stdlib.
 
 ## Menjalankan
 
-Service systemd user sudah terpasang (`~/.config/systemd/user/markas.service`):
+Service systemd user sudah terpasang (`~/.config/systemd/user/website-manager.service`):
 
 ```bash
-systemctl --user status markas.service
-systemctl --user restart markas.service
-journalctl --user -u markas.service -f
+systemctl --user status website-manager.service
+systemctl --user restart website-manager.service
+journalctl --user -u website-manager.service -f
 ```
 
 Manual (tanpa systemd):
 
 ```bash
-cd /home/sayuti/Documents/projects/web/markas
-./scripts/start-markas.sh                       # 0.0.0.0:4790 (PC + Wi-Fi rumah)
+cd /home/sayuti/Documents/projects/web/website-manager
+./scripts/start-website-manager.sh                       # 0.0.0.0:4790 (PC + Wi-Fi rumah)
 python3 server.py --port 4790 --data-dir ./data # sama, default --host 0.0.0.0
 python3 server.py --host 127.0.0.1 --port 4790  # PC saja
 ```
@@ -69,7 +69,7 @@ python3 server.py --host 127.0.0.1 --port 4790  # PC saja
 Saat start, log menampilkan alamat PC dan alamat HP:
 
 ```text
-Markas berjalan di http://0.0.0.0:4790 (data: /home/sayuti/Documents/projects/web/markas/data)
+Website Manager berjalan di http://0.0.0.0:4790 (data: /home/sayuti/Documents/projects/web/website-manager/data)
   dari PC: http://127.0.0.1:4790  |  dari HP (Wi-Fi rumah): http://192.168.1.4:4790
 ```
 
@@ -80,13 +80,13 @@ Tidak ada launcher `.desktop` kustom yang dipasang; ikon Desktop/dock dibuat sen
 1. Buka http://127.0.0.1:4790 di Chrome (harus `127.0.0.1` / `localhost`, bukan IP LAN).
 2. Klik ikon **Install** di address bar, atau menu ⋮ → *Cast, save and share* → *Install page as app…*
    (label bisa beda tergantung versi Chrome).
-3. Chrome membuat launcher & ikon **Markas** sendiri di Desktop/dock/menu aplikasi.
+3. Chrome membuat launcher & ikon **Website Manager** sendiri di Desktop/dock/menu aplikasi.
 
 Pendukung PWA: `static/manifest.webmanifest` (nama, warna, `display: standalone`) + `static/icons/`
 (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `icon-180.png`) + `<link rel="manifest">`
-di `static/index.html`; MIME `.webmanifest` dilayani `markas/server.py`. Untuk menghapus hasil
-install PWA: buka `chrome://apps` → hapus Markas, atau hapus entri `chrome-*-Default.desktop` milik
-Markas di `~/.local/share/applications/`.
+di `static/index.html`; MIME `.webmanifest` dilayani `website_manager/server.py`. Untuk menghapus hasil
+install PWA: buka `chrome://apps` → hapus Website Manager, atau hapus entri `chrome-*-Default.desktop` milik
+Website Manager di `~/.local/share/applications/`.
 
 ## Data
 
@@ -99,7 +99,7 @@ Semua data runtime ada di `data/` (diabaikan Git):
 | `data/detected.json` | Cache hasil deteksi terakhir (nama, URL, kandidat ikon, status, waktu cek). |
 | `data/icons/` | Cache favicon situs (`<id>.<ext>` + `index.json`); dibuat ulang saat scan berikutnya. |
 
-Menghapus `data/` mengembalikan Markas ke keadaan awal; pemindaian berikutnya mengisi ulang
+Menghapus `data/` mengembalikan Website Manager ke keadaan awal; pemindaian berikutnya mengisi ulang
 entri otomatis.
 
 ## API
@@ -133,9 +133,9 @@ curl -s -X POST http://127.0.0.1:4790/api/sites \
 ## Struktur
 
 ```text
-markas/
+website_manager/
 ├── server.py               # entrypoint CLI (default --host 0.0.0.0)
-├── markas/
+├── website_manager/
 │   ├── detector.py         # /proc sockets → PID → systemd → probe HTTP + bind_scope + kandidat ikon
 │   ├── probe.py            # probe HTTP, ekstrak <title> & <link rel="icon">, validasi URL, cek lokal
 │   ├── icons.py            # unduh/validasi favicon lokal + cache data/icons/
@@ -159,8 +159,8 @@ markas/
 ├── mockups/bento/          # mockup asal Bento + preview (referensi desain)
 ├── archive/ui-album-prangko/  # UI album prangko lama (index/css/js/screenshot)
 ├── references/             # 3 gambar referensi desain
-├── scripts/start-markas.sh
-├── systemd/markas.service
+├── scripts/start-website-manager.sh
+├── systemd/website-manager.service
 ├── PRODUCT.md · DESIGN.md
 └── tasks/
 ```
@@ -168,7 +168,7 @@ markas/
 ## Tes
 
 ```bash
-cd /home/sayuti/Documents/projects/web/markas
+cd /home/sayuti/Documents/projects/web/website-manager
 python3 -m unittest discover -s tests
 ```
 
@@ -188,7 +188,7 @@ penolakan Host/Origin asing, penerimaan Host IP LAN, path traversal), jembatan T
   host mesin + port server; tanpa header CORS.
 - Jembatan LAN (`bridge.py`) hanya membuka listener di IP LAN untuk port yang terbukti
   loopback-only atau entri manual ber-host loopback, dan meneruskannya ke `127.0.0.1`; socket
-  milik proses Markas sendiri dikecualikan dari pemindaian (`exclude_pids`).
+  milik proses Website Manager sendiri dikecualikan dari pemindaian (`exclude_pids`).
 - CSP ketat (`default-src 'self'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
   `Referrer-Policy: no-referrer`; berkas statis dilayani hanya dari `static/`.
 - URL manual hanya `http`/`https`; tidak ada kredensial di URL.
